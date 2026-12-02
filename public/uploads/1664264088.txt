@@ -1,0 +1,8 @@
+MAIL_MAILER=smtp
+MAIL_HOST=ms2.guzel.net.tr
+MAIL_PORT=587
+MAIL_USERNAME=it@eformaksan.com
+MAIL_PASSWORD=Wjktr7802
+MAIL_ENCRYPTION=TLS
+MAIL_FROM_ADDRESS=it@eformaksan.com
+MAIL_FROM_NAME="Efor Mail Servisi"

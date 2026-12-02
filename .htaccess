@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine on
+    RewriteCond %{REQUEST_URI} !^public
+    RewriteRule ^(.*) public/$1 [L]
+    
+    RewriteCond %{HTTP_HOST} ^https://eformaksan.com/en/product-lists/ [NC]
+    RewriteRule ^(.*)$ https://eformaksan.com/en/product-lists/$1 [L,R=301,NC]
+    
+
+    RewriteCond %{HTTP_HOST} ^www\.eformaksan\.com [NC]
+    RewriteRule ^(.*)$ http://eformaksan.com/$1 [L,R=301]
+</IfModule
+
+

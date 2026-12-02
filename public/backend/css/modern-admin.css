@@ -1,0 +1,583 @@
+/* =========================================================
+   EFOR MAKİNA — Modern Admin Teması
+   SB Admin 2 üzerine yüklenir (sb-admin-2.min.css'ten SONRA).
+   Her şey body.modern-admin altına scope'lu: login sayfası etkilenmez.
+   Dosya yolu: public/backend/css/modern-admin.css
+   ========================================================= */
+
+body.modern-admin {
+    --em-red: #e63a19;
+    --em-orange: #f39a14;
+    --em-grad: linear-gradient(135deg, #e63a19 0%, #f39a14 100%);
+    --em-bg: #f4f6fa;
+    --em-surface: #ffffff;
+    --em-border: #e7eaf1;
+    --em-text: #1f2430;
+    --em-muted: #6b7385;
+    --em-sidebar: #14161f;
+    --em-radius: 1rem;
+    --em-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .04);
+    --em-shadow-lg: 0 12px 32px rgba(16, 24, 40, .12);
+
+    background: var(--em-bg);
+    color: var(--em-text);
+}
+
+body.modern-admin #wrapper {
+    min-height: 100vh;
+}
+
+body.modern-admin #content-wrapper {
+    background: var(--em-bg);
+    min-height: 100vh;
+    overflow-x: clip;
+    /* sticky topbar için overflow-x:hidden yerine clip */
+}
+
+body.modern-admin #content {
+    flex: 1 0 auto;
+}
+
+/* ---------------------------------------------------------
+   SIDEBAR
+   --------------------------------------------------------- */
+body.modern-admin .sidebar {
+    background: var(--em-sidebar) !important;
+    background-image: none !important;
+}
+
+@media (min-width: 768px) {
+    body.modern-admin .sidebar {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        min-height: 0;
+    }
+
+    body.modern-admin .sidebar:not(.toggled) {
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, .15) transparent;
+    }
+
+    body.modern-admin .sidebar.toggled {
+        overflow: visible;
+    }
+
+    body.modern-admin .sidebar .nav-item .nav-link {
+        width: auto;
+        margin: .12rem .75rem;
+        padding: .7rem .9rem;
+        border-radius: .75rem;
+    }
+
+    body.modern-admin .sidebar.toggled .nav-item .nav-link {
+        margin: .12rem .6rem;
+        padding: .8rem 0;
+        text-align: center;
+    }
+
+    body.modern-admin .sidebar.toggled .nav-item .nav-link i {
+        font-size: 1.05rem;
+    }
+}
+
+body.modern-admin .sidebar .sidebar-brand {
+    height: 4.5rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+
+body.modern-admin .sidebar .sidebar-brand img {
+    max-width: 100%;
+    max-height: 2.7rem;
+    object-fit: contain;
+}
+
+body.modern-admin .sidebar hr.sidebar-divider {
+    border-top: 1px solid rgba(255, 255, 255, .07);
+    margin: .75rem 1rem;
+}
+
+body.modern-admin .sidebar .sidebar-heading {
+    color: rgba(255, 255, 255, .35);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .5rem 1.6rem .25rem;
+}
+
+body.modern-admin .sidebar .nav-item .nav-link {
+    color: rgba(255, 255, 255, .7);
+    font-size: .9rem;
+    font-weight: 600;
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+body.modern-admin .sidebar .nav-item .nav-link i {
+    opacity: .9;
+}
+
+body.modern-admin .sidebar .nav-item .nav-link:hover {
+    background: rgba(255, 255, 255, .07);
+    color: #fff;
+}
+
+body.modern-admin .sidebar .nav-item .nav-link[data-toggle="collapse"]::after {
+    opacity: .5;
+}
+
+/* Aktif sayfa: marka gradient'i */
+body.modern-admin .sidebar .nav-item.active>.nav-link {
+    background: var(--em-grad);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(230, 58, 25, .35);
+}
+
+/* Aktif grup (alt menülü): daha sakin */
+body.modern-admin .sidebar .nav-item.active>.nav-link[data-toggle="collapse"] {
+    background: rgba(255, 255, 255, .09);
+    box-shadow: none;
+}
+
+/* Alt menü */
+body.modern-admin .sidebar .nav-item .collapse .collapse-inner {
+    background: rgba(255, 255, 255, .05) !important;
+    border-radius: .75rem !important;
+    margin: .15rem .75rem .4rem;
+    padding: .4rem !important;
+}
+
+body.modern-admin .sidebar .nav-item .collapse .collapse-inner .collapse-header {
+    color: rgba(255, 255, 255, .4);
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    padding: .4rem .75rem;
+    margin: 0;
+}
+
+body.modern-admin .sidebar .nav-item .collapse .collapse-inner .collapse-item {
+    color: rgba(255, 255, 255, .75);
+    border-radius: .55rem;
+    padding: .5rem .75rem;
+    margin: 0;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+body.modern-admin .sidebar .nav-item .collapse .collapse-inner .collapse-item:hover {
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+/* Daraltılmış sidebar: açılır pencere beyaz kart */
+@media (min-width: 768px) {
+    body.modern-admin .sidebar.toggled .nav-item .collapse .collapse-inner {
+        background: #fff !important;
+        box-shadow: var(--em-shadow-lg);
+        border: 1px solid var(--em-border);
+        margin: 0;
+    }
+
+    body.modern-admin .sidebar.toggled .nav-item .collapse .collapse-inner .collapse-header {
+        color: #8a90a2;
+    }
+
+    body.modern-admin .sidebar.toggled .nav-item .collapse .collapse-inner .collapse-item {
+        color: var(--em-text);
+    }
+
+    body.modern-admin .sidebar.toggled .nav-item .collapse .collapse-inner .collapse-item:hover {
+        background: var(--em-bg);
+    }
+}
+
+body.modern-admin .sidebar #sidebarToggle {
+    background-color: rgba(255, 255, 255, .08);
+}
+
+body.modern-admin .sidebar #sidebarToggle:hover {
+    background-color: rgba(255, 255, 255, .16);
+}
+
+/* ---------------------------------------------------------
+   TOPBAR
+   --------------------------------------------------------- */
+body.modern-admin .topbar {
+    height: 4.5rem;
+    background: rgba(255, 255, 255, .85) !important;
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--em-border);
+    box-shadow: none !important;
+    position: sticky !important;
+    top: 0;
+    z-index: 1030;
+}
+
+body.modern-admin .topbar .nav-item .nav-link {
+    height: 4.5rem;
+    color: var(--em-muted);
+}
+
+body.modern-admin .topbar .nav-item .nav-link:hover {
+    color: var(--em-red);
+}
+
+body.modern-admin .topbar #sidebarToggleTop {
+    color: var(--em-muted);
+}
+
+body.modern-admin .topbar #sidebarToggleTop:hover {
+    color: var(--em-red);
+    background: var(--em-bg);
+}
+
+body.modern-admin .topbar .topbar-divider {
+    border-right: 1px solid var(--em-border);
+}
+
+body.modern-admin .topbar .img-profile {
+    height: 2.25rem;
+    width: 2.25rem;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--em-border);
+}
+
+/* ---------------------------------------------------------
+   SAYFA BAŞLIĞI
+   --------------------------------------------------------- */
+body.modern-admin h1.h3.text-gray-800 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: var(--em-text) !important;
+}
+
+/* ---------------------------------------------------------
+   KARTLAR
+   --------------------------------------------------------- */
+body.modern-admin .card {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    background: var(--em-surface);
+    box-shadow: var(--em-shadow);
+}
+
+body.modern-admin .card.shadow,
+body.modern-admin .card.shadow-sm,
+body.modern-admin .card.shadow-lg {
+    box-shadow: var(--em-shadow) !important;
+}
+
+body.modern-admin .card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--em-border);
+    padding: 1rem 1.25rem;
+}
+
+body.modern-admin .card-header .text-primary {
+    color: var(--em-red) !important;
+}
+
+body.modern-admin .card-header:first-child {
+    border-radius: var(--em-radius) var(--em-radius) 0 0;
+}
+
+body.modern-admin .card-footer {
+    background: transparent;
+    border-top: 1px solid var(--em-border);
+}
+
+/* İstatistik kartları (border-left-*) */
+body.modern-admin .card[class*="border-left-"] {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+body.modern-admin .card[class*="border-left-"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(16, 24, 40, .08) !important;
+}
+
+body.modern-admin .card[class*="border-left-"] .h5.font-weight-bold {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+body.modern-admin .card[class*="border-left-"] .text-xs {
+    font-size: .72rem;
+    letter-spacing: .06em;
+}
+
+/* İkonlar: renkli yumuşak kutu */
+body.modern-admin .card[class*="border-left-"] .col-auto>i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: .9rem;
+    font-size: 1.25rem !important;
+}
+
+body.modern-admin .border-left-primary .col-auto>i {
+    background: rgba(78, 115, 223, .1);
+    color: #4e73df !important;
+}
+
+body.modern-admin .border-left-success .col-auto>i {
+    background: rgba(28, 200, 138, .12);
+    color: #17a673 !important;
+}
+
+body.modern-admin .border-left-info .col-auto>i {
+    background: rgba(54, 185, 204, .12);
+    color: #2c9faf !important;
+}
+
+body.modern-admin .border-left-warning .col-auto>i {
+    background: rgba(246, 194, 62, .15);
+    color: #d49a06 !important;
+}
+
+body.modern-admin .border-left-danger .col-auto>i {
+    background: rgba(231, 74, 59, .1);
+    color: #e74a3b !important;
+}
+
+/* ---------------------------------------------------------
+   TABLOLAR
+   --------------------------------------------------------- */
+body.modern-admin .table {
+    color: var(--em-text);
+}
+
+body.modern-admin .table thead th {
+    background: #f8f9fc;
+    border-top: 0;
+    border-bottom: 1px solid var(--em-border);
+    color: var(--em-muted);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: .85rem .9rem;
+    vertical-align: middle;
+}
+
+body.modern-admin .table td {
+    vertical-align: middle;
+    border-top: 1px solid #eef0f5;
+    padding: .8rem .9rem;
+}
+
+body.modern-admin .table-bordered,
+body.modern-admin .table-bordered td,
+body.modern-admin .table-bordered th {
+    border-color: var(--em-border);
+}
+
+body.modern-admin .table-hover tbody tr:hover {
+    background: #fafbfd;
+}
+
+body.modern-admin .table-striped tbody tr:nth-of-type(odd) {
+    background: #fcfcfe;
+}
+
+/* ---------------------------------------------------------
+   BUTONLAR
+   --------------------------------------------------------- */
+body.modern-admin .btn {
+    border-radius: .65rem;
+    font-weight: 700;
+    transition: filter .15s ease, box-shadow .15s ease, transform .1s ease;
+}
+
+body.modern-admin .btn:active {
+    transform: scale(.98);
+}
+
+body.modern-admin .btn-primary,
+body.modern-admin .btn-primary:focus,
+body.modern-admin .btn-primary:not(:disabled):not(.disabled):active {
+    background: var(--em-grad) !important;
+    border-color: transparent !important;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(230, 58, 25, .25);
+}
+
+body.modern-admin .btn-primary:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 6px 16px rgba(230, 58, 25, .32);
+}
+
+body.modern-admin .btn-circle {
+    border-radius: 100% !important;
+}
+
+body.modern-admin .bg-primary {
+    background: var(--em-grad) !important;
+}
+
+/* ---------------------------------------------------------
+   FORMLAR
+   --------------------------------------------------------- */
+body.modern-admin .form-control,
+body.modern-admin .custom-select {
+    border-radius: .65rem;
+    border-color: var(--em-border);
+    color: var(--em-text);
+}
+
+body.modern-admin .form-control:focus,
+body.modern-admin .custom-select:focus {
+    border-color: var(--em-red);
+    box-shadow: 0 0 0 .25rem rgba(230, 58, 25, .13);
+}
+
+body.modern-admin label {
+    font-weight: 700;
+    color: #3b4254;
+}
+
+body.modern-admin .custom-control-input:checked~.custom-control-label::before {
+    background-color: var(--em-red);
+    border-color: var(--em-red);
+}
+
+/* ---------------------------------------------------------
+   DROPDOWN / MODAL / ALERT / BADGE / PAGINATION
+   --------------------------------------------------------- */
+body.modern-admin .dropdown-menu {
+    border: 1px solid var(--em-border);
+    border-radius: .9rem;
+    padding: .4rem;
+    box-shadow: var(--em-shadow-lg) !important;
+}
+
+body.modern-admin .dropdown-item {
+    border-radius: .6rem;
+    padding: .5rem .8rem;
+    font-weight: 600;
+}
+
+body.modern-admin .dropdown-item:hover,
+body.modern-admin .dropdown-item:focus {
+    background: var(--em-bg);
+    color: var(--em-text);
+}
+
+body.modern-admin .dropdown-item:active {
+    background: var(--em-grad);
+    color: #fff;
+}
+
+body.modern-admin .modal-content {
+    border: 0;
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-lg);
+}
+
+body.modern-admin .modal-header,
+body.modern-admin .modal-footer {
+    border-color: var(--em-border);
+}
+
+body.modern-admin .alert {
+    border: 0;
+    border-left: 4px solid;
+    border-radius: .8rem;
+    box-shadow: var(--em-shadow);
+    font-weight: 600;
+}
+
+body.modern-admin .alert-success {
+    background: #ecfdf3;
+    color: #067647;
+    border-left-color: #12b76a;
+}
+
+body.modern-admin .alert-danger {
+    background: #fef3f2;
+    color: #b42318;
+    border-left-color: #f04438;
+}
+
+body.modern-admin .alert-warning {
+    background: #fffaeb;
+    color: #b54708;
+    border-left-color: #f79009;
+}
+
+body.modern-admin .alert-info {
+    background: #eff8ff;
+    color: #175cd3;
+    border-left-color: #2e90fa;
+}
+
+body.modern-admin .badge {
+    border-radius: .5rem;
+    font-weight: 700;
+    padding: .35em .6em;
+}
+
+body.modern-admin .page-link {
+    color: var(--em-red);
+    border-color: var(--em-border);
+    border-radius: .5rem;
+    margin: 0 .15rem;
+}
+
+body.modern-admin .page-link:hover {
+    background: var(--em-bg);
+    color: var(--em-red);
+}
+
+body.modern-admin .page-item.active .page-link {
+    background: var(--em-grad);
+    border-color: transparent;
+    color: #fff;
+}
+
+/* ---------------------------------------------------------
+   FOOTER / SCROLL-TO-TOP
+   --------------------------------------------------------- */
+body.modern-admin footer.sticky-footer {
+    background: transparent !important;
+    border-top: 1px solid var(--em-border);
+    padding: 1.25rem 0;
+    margin-top: 1.5rem;
+}
+
+body.modern-admin footer.sticky-footer .copyright {
+    color: var(--em-muted);
+    font-size: .8rem;
+}
+
+body.modern-admin .scroll-to-top {
+    background: var(--em-sidebar);
+    border-radius: .75rem !important;
+    box-shadow: var(--em-shadow-lg);
+}
+
+body.modern-admin .scroll-to-top:hover {
+    background: var(--em-red);
+}
+
+.justify-center {
+    justify-content: center;
+}
+
+.items-center {
+    align-items: center;
+}
+
+.inline-flex {
+    display: inline-flex;
+}
