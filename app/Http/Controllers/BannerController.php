@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Banner;
 use Illuminate\Support\Str;
+
 class BannerController extends Controller
 {
     /**
@@ -14,8 +15,8 @@ class BannerController extends Controller
      */
     public function index()
     {
-        $banner=Banner::orderBy('id','DESC')->paginate(10);
-        return view('backend.banner.index')->with('banners',$banner);
+        $banner = Banner::orderBy('id', 'DESC')->paginate(10);
+        return view('backend.banner.index')->with('banners', $banner);
     }
 
     /**
@@ -36,20 +37,19 @@ class BannerController extends Controller
      */
     public function store(Request $request)
     {
-        $data=$request->all();
-        $slug=Str::slug($request->title);
-        $count=Banner::where('slug',$slug)->count();
-        if($count>0){
-            $slug=$slug.'-'.date('ymdis').'-'.rand(0,999);
+        $data = $request->all();
+        $slug = Str::slug($request->title);
+        $count = Banner::where('slug', $slug)->count();
+        if ($count > 0) {
+            $slug = $slug . '-' . date('ymdis') . '-' . rand(0, 999);
         }
-        $data['slug']=$slug;
+        $data['slug'] = $slug;
         // return $slug;
-        $status=Banner::create($data);
-        if($status){
-            request()->session()->flash('success','Banner successfully added');
-        }
-        else{
-            request()->session()->flash('error','Error occurred while adding banner');
+        $status = Banner::create($data);
+        if ($status) {
+            request()->session()->flash('success', 'Banner successfully added');
+        } else {
+            request()->session()->flash('error', 'Error occurred while adding banner');
         }
         return redirect()->route('banner.index');
     }
@@ -71,12 +71,10 @@ class BannerController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit(string $locale,$id)
+    public function edit($id)
     {
-        $banner=Banner::findOrFail($id);
-        return view('backend.banner.edit')
-        ->with('locale',$locale)
-        ->with('banner',$banner);
+        $banner = Banner::findOrFail($id);
+        return view('backend.banner.edit', compact('banner'));
     }
 
     /**
@@ -88,14 +86,13 @@ class BannerController extends Controller
      */
     public function update(Request $request, string $locale, $id)
     {
-        $banner=Banner::findOrFail($id);
-        $data=$request->all();
-        $status=$banner->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Slider Başarıyla Güncellendi.');
-        }
-        else{
-            request()->session()->flash('error','Slider Güncelleme İşlemi Başarısız Oldu.');
+        $banner = Banner::findOrFail($id);
+        $data = $request->all();
+        $status = $banner->fill($data)->save();
+        if ($status) {
+            request()->session()->flash('success', 'Slider Başarıyla Güncellendi.');
+        } else {
+            request()->session()->flash('error', 'Slider Güncelleme İşlemi Başarısız Oldu.');
         }
         return redirect()->route('banner.index');
     }
@@ -108,13 +105,12 @@ class BannerController extends Controller
      */
     public function destroy($id)
     {
-        $banner=Banner::findOrFail($id);
-        $status=$banner->delete();
-        if($status){
-            request()->session()->flash('success','Slider Silme İşlemi Başarılı.');
-        }
-        else{
-            request()->session()->flash('error','Slider Silme İşlemi Başarısız.');
+        $banner = Banner::findOrFail($id);
+        $status = $banner->delete();
+        if ($status) {
+            request()->session()->flash('success', 'Slider Silme İşlemi Başarılı.');
+        } else {
+            request()->session()->flash('error', 'Slider Silme İşlemi Başarısız.');
         }
         return redirect()->route('banner.index');
     }

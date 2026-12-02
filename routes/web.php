@@ -43,7 +43,7 @@ Auth::routes(['register' => true]);
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 
 // Prefix'siz eski URL'leri varsayılan dile 301 ile yolla
-Route::get('/', fn () => redirect('/en', 301));
+Route::get('/', fn() => redirect('/en', 301));
 
 Route::fallback(function (Request $request) {
     $path = $request->path();
@@ -177,14 +177,10 @@ Route::prefix('admin')
         Route::resource('post', PostController::class);
         Route::resource('teklif-yonetim', TeklifController::class);
 
-        // SEO
-        Route::resource('seo', SeoController::class);
-        Route::patch('seo/update/{id}', [SeoController::class, 'update'])->name('seo.update');
-
-        foreach (['en', 'ru', 'ar'] as $lang) {
-            Route::post("seo/store_{$lang}", [SeoController::class, "store_{$lang}"])->name("seo.store_{$lang}");
-            Route::patch("seo/update_{$lang}/{id}", [SeoController::class, "update_{$lang}"])->name("seo.update_{$lang}");
-        }
+        // Standart CRUD işlemleri için tek satır yeterli
+        Route::resource('seo', SeoController::class)->except(['show']);
+        // Opsiyonel: Tüm sayfaların SEO ayarlarını dil bazlı tek formda güncellemek istersen:
+        Route::post('seo/bulk-update', [SeoController::class, 'bulkUpdate'])->name('seo.bulk-update');
 
         // Mesajlar (messages.five, resource'tan ÖNCE olmalı yoksa message/{message} yakalar)
         Route::get('message/five', [MessageController::class, 'messageFive'])->name('messages.five');

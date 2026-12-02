@@ -2,220 +2,152 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Category;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    private const LOCALES = ['tr', 'en', 'ru', 'ar'];
+
     public function index()
     {
-        $category=Category::getAllCategory();
-        // return $category;
-        return view('backend.category.index')->with('categories',$category);
+        return view('backend.category.index', [
+            'categories' => Category::getAllCategory(),
+        ]);
     }
 
-    public function test() {
+    public function test()
+    {
         return view('backend.category.test');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        $parent_cats=Category::where('is_parent',1)->orderBy('title_tr','ASC')->get();
-        return view('backend.category.create')->with('parent_cats',$parent_cats);
+        return view('backend.category.create', [
+            'parent_cats' => Category::where('is_parent', 1)->orderBy('title_tr', 'ASC')->get(),
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        // return $request->all();
-        $this->validate($request,[
-            'title_tr'=>'string|nullable',
-            'title_en'=>'string|nullable',
-            'title_ru'=>'string|nullable',
-            'title_ar'=>'string|nullable',
-            'summary_tr'=>'string|nullable',
-            'summary_en'=>'string|nullable',
-            'summary_ru'=>'string|nullable',
-            'summary_ar'=>'string|nullable',
-            'photo'=>'string|nullable',
-            'status'=>'nullable|in:active,inactive',
-            'is_parent'=>'sometimes|in:0',
-            'parent_id'=>'nullable|exists:categories,id',
+        $data = $this->validateCategory($request);
+        $data = $this->appendSlugs($data);
+
+        $status = Category::create($data);
+
+        return redirect()
+            ->route('category.index')
+            ->with($status ? 'success' : 'error', $status ? 'Kategori Başarıyla Eklendi' : 'Hata, Lütfen Tekrar Deneyin!');
+    }
+
+    public function edit(string $locale, $id)
+    {
+        return view('backend.category.edit', [
+            'category'    => Category::findOrFail($id),
+            'parent_cats' => Category::where('is_parent', 1)->get(),
+            'locale'      => $locale,
         ]);
-        $data= $request->all();
-
-        $slug_tr=Str::slug($request->title_tr);
-        $count=Category::where('slug_tr',$slug_tr)->count();
-        if($count>0){
-            $slug_tr=$slug_tr.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug_tr']=$slug_tr;
-
-        $slug_en=Str::slug($request->title_en);
-        $count=Category::where('slug_en',$slug_en)->count();
-        if($count>0){
-            $slug_en=$slug_en.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug_en']=$slug_en;
-
-        $slug_ru=Str::slug($request->title_ru);
-        $count=Category::where('slug_ru',$slug_ru)->count();
-        if($count>0){
-            $slug_ru=$slug_ru.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug_ru']=$slug_ru;
-
-        $slug_ar=Str::slug($request->title_ar);
-        $count=Category::where('slug_ar',$slug_ar)->count();
-        if($count>0){
-            $slug_ar=$slug_ar.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug_ar']=$slug_ar;
-
-        $data['is_parent']=$request->input('is_parent',1);
-        // return $data;   
-        $status=Category::create($data);
-        if($status){
-            request()->session()->flash('success','Kategori Başarıyla Eklendi');
-        }
-        else{
-            request()->session()->flash('error','Hata, Lütfen Tekrar Deneyin!');
-        }
-        return redirect()->route('category.index');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(string $locale ,$id)
-    {
-        $parent_cats=Category::where('is_parent',1)->get();
-        $category=Category::findOrFail($id);
-        return view('backend.category.edit')
-        ->with('category',$category)->with('parent_cats',$parent_cats)
-        ->with('locale',$locale);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, string $locale, $id)
     {
-        // return $request->all();
-        $category=Category::findOrFail($id);
-        $this->validate($request,[
-            'title_tr'=>'string|nullable',
-            'title_en'=>'string|nullable',
-            'title_ru'=>'string|nullable',
-            'title_ar'=>'string|nullable',
-            'summary_tr'=>'string|nullable',
-            'summary_en'=>'string|nullable',
-            'summary_ru'=>'string|nullable',
-            'summary_ar'=>'string|nullable',
-            'photo'=>'string|nullable',
-            'status'=>'required|in:active,inactive',
-            'is_parent'=>'sometimes|in:0',
-            'parent_id'=>'nullable|exists:categories,id',
+        $category = Category::findOrFail($id);
+
+        $data = $this->validateCategory($request, isUpdate: true);
+        $data = $this->appendSlugs($data, ignoreId: $category->id);
+
+        $status = $category->update($data);
+
+        return redirect()
+            ->route('category.index')
+            ->with('locale', $locale)
+            ->with($status ? 'success' : 'error', $status ? 'Kategori Başarıyla Güncellendi' : 'Hata, Lütfen Tekrar Deneyin!');
+    }
+
+    public function destroy(string $locale, $id)
+    {
+        $category = Category::findOrFail($id);
+        $childIds = Category::where('parent_id', $id)->pluck('id');
+
+        if ($category->delete()) {
+            if ($childIds->isNotEmpty()) {
+                Category::shiftChild($childIds);
+            }
+            return redirect()->route('category.index')->with(['locale' => $locale, 'success' => 'Kategori Başarıyla Silindi']);
+        }
+
+        return redirect()->route('category.index')->with(['locale' => $locale, 'error' => 'Kategori Silinemedi']);
+    }
+
+    public function getChildByParent(Request $request, string $locale)
+    {
+        Category::findOrFail($request->id);
+        $children = Category::getChildByParentID($request->id);
+
+        return response()->json([
+            'status' => count($children) > 0,
+            'msg'    => '',
+            'data'   => count($children) > 0 ? $children : null,
         ]);
-        $data= $request->all();
-        $slug_tr=Str::slug($request->title_tr);
-        $count=Category::where('slug_tr',$slug_tr)->count();
-        $data['slug_tr']=$slug_tr;
-
-        $slug_en=Str::slug($request->title_en);
-        $count=Category::where('slug_en',$slug_en)->count();
-        $data['slug_en']=$slug_en;
-
-        $slug_ru=Str::slug($request->title_ru);
-        $count=Category::where('slug_ru',$slug_ru)->count();
-        $data['slug_ru']=$slug_ru;
-
-        $slug_ar=Str::slug($request->title_ar);
-        $count=Category::where('slug_ar',$slug_ar)->count();
-        $data['slug_ar']=$slug_ar;
-        
-        $data['is_parent']=$request->input('is_parent',1);
-        // return $data;
-        $status=$category->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Kategori Başarıyla Güncellendi');
-        }
-        else{
-            request()->session()->flash('error','Hata, Lütfen Tekrar Deneyin!');
-        }
-        return redirect()->route('category.index')->with('locale', $locale);
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * Ortak validasyon kuralları.
      */
-    public function destroy(string $locale ,$id)
+    private function validateCategory(Request $request, bool $isUpdate = false): array
     {
-        $category=Category::findOrFail($id);
-        $child_cat_id=Category::where('parent_id',$id)->pluck('id');
-        // return $child_cat_id;
-        $status=$category->delete();
-        
-        if($status){
-            if(count($child_cat_id)>0){
-                Category::shiftChild($child_cat_id);
-            }
-            request()->session()->flash('success','Kategori Başarıyla Silindi');
+        $rules = [
+            'photo'     => 'string|nullable',
+            'status'    => ($isUpdate ? 'required' : 'nullable') . '|in:active,inactive',
+            'is_parent' => 'sometimes|in:0',
+            'parent_id' => 'nullable|exists:categories,id',
+        ];
+
+        foreach (self::LOCALES as $lang) {
+            $rules["title_{$lang}"]   = 'string|nullable';
+            $rules["summary_{$lang}"] = 'string|nullable';
         }
-        else{
-            request()->session()->flash('error','Kategori Silinemedi');
+
+        $validated = $request->validate($rules);
+        $validated['is_parent'] = $request->input('is_parent', 1);
+
+        // Ana kategori seçildiyse parent_id'yi temizle
+        if ((int) $validated['is_parent'] === 1) {
+            $validated['parent_id'] = null;
         }
-        return redirect()->route('category.index')
-        ->with('locale', $locale);
+
+        return $validated;
     }
 
-    public function getChildByParent(Request $request, string $locale){
-        // return $request->all();
-        $category=Category::findOrFail($request->id);
-        $child_cat=Category::getChildByParentID($request->id);
-        // return $child_cat;
-        if(count($child_cat)<=0){
-            return response()->json(['status'=>false,'msg'=>'','data'=>null])->with('locale', $locale);
+    /**
+     * Tüm diller için benzersiz slug üretir.
+     */
+    private function appendSlugs(array $data, ?int $ignoreId = null): array
+    {
+        foreach (self::LOCALES as $lang) {
+            $title = $data["title_{$lang}"] ?? null;
+
+            if (blank($title)) {
+                $data["slug_{$lang}"] = null;
+                continue;
+            }
+
+            // Arapça ve Kiril (Rusça) karakterlerin Str::slug tarafından silinmemesi için dil parametresi verilir
+            $slugLocale = in_array($lang, ['ru', 'ar']) ? $lang : 'tr';
+            $slug = Str::slug($title, '-', $slugLocale);
+
+            $exists = Category::where("slug_{$lang}", $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists();
+
+            if ($exists) {
+                $slug .= '-' . now()->format('ymdis') . '-' . rand(0, 999);
+            }
+
+            $data["slug_{$lang}"] = $slug;
         }
-        else{
-            return response()->json(['status'=>true,'msg'=>'','data'=>$child_cat])->with('locale', $locale);
-        }
+
+        return $data;
     }
 }

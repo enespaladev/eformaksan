@@ -6,7 +6,6 @@
    */
   $menu = [
     ['type' => 'link', 'label' => 'Yönetim Paneli', 'icon' => 'fa-tachometer-alt', 'route' => 'admin', 'active' => ['admin']],
-    ['type' => 'link', 'label' => 'Medya Yöneticisi', 'icon' => 'fa-folder-open', 'route' => 'file-manager', 'active' => ['file-manager*']],
 
     ['type' => 'group', 'label' => 'Slider Yönetimi', 'icon' => 'fa-image', 'header' => 'Slider Seçenekleri:', 'active' => ['banner.*'], 'items' => [
       ['Aktif Sliderlar', 'banner.index'],
@@ -31,7 +30,7 @@
 
     ['type' => 'divider'],
 
-    ['type' => 'link', 'label' => 'İş Başvuruları', 'icon' => 'fa-hand-paper', 'route' => 'insan-kaynaklari', 'active' => ['insan-kaynaklari*']],
+    ['type' => 'link', 'label' => 'İş Başvuruları', 'icon' => 'fa-hand-paper', 'route' => 'admin.insan-kaynaklari', 'active' => ['insan-kaynaklari*']],
     ['type' => 'link', 'label' => 'Bayilik Başvuruları', 'icon' => 'fa-link', 'route' => 'bayilik-yonetim', 'active' => ['bayilik-yonetim*']],
     ['type' => 'link', 'label' => 'İletişim', 'icon' => 'fa-phone', 'route' => 'message.index', 'active' => ['message.*']],
 

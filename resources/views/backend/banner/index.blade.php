@@ -1,139 +1,170 @@
 @extends('backend.layouts.master')
+
 @section('main-content')
- <!-- DataTales Example -->
- <div class="card shadow mb-4">
-     <div class="row">
-         <div class="col-md-12">
-            @include('backend.layouts.notification')
-         </div>
-     </div>
-    <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary float-left">Slider Listesi</h6>
-      <a href="{{route('banner.create')}}" class="btn btn-primary btn-sm float-right" data-toggle="tooltip" data-placement="bottom" title="Add User"><i class="fas fa-plus"></i> Slider Ekle</a>
-    </div>
-    <div class="card-body">
-      <div class="table-responsive">
-        @if(count($banners)>0)
-        <table class="table table-bordered" id="banner-dataTable" width="100%" cellspacing="0">
-          <thead>
-            <tr>
-              <th>Sıra.No.</th>
-              <th>Başlık</th>
-              <th>Resim</th>
-              <th>Durum</th>
-              <th>Eylem</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach($banners as $banner)   
-                <tr>
-                    <td>{{$banner->id}}</td>
-                    <td>{{$banner->title}}</td>
-                    <td>
-                        @if($banner->photo)
-                            <img src="{{$banner->photo}}" class="img-fluid zoom" style="max-width:80px" alt="{{$banner->photo}}">
-                        @else
-                            <img src="{{asset('backend/img/thumbnail-default.jpg')}}" class="img-fluid zoom" style="max-width:100%" alt="avatar.png">
-                        @endif
-                    </td>
-                    <td>
-                        @if($banner->status=='active')
-                            <span class="badge badge-success">Aktif</span>
-                        @else
-                            <span class="badge badge-warning">Pasif</span>
-                        @endif
-                    </td>
-                    <td>
-                        <a href="{{route('banner.edit',$banner->id)}}" class="btn btn-primary btn-sm float-left mr-1" style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
-                        <form method="POST" action="{{route('banner.destroy',[$banner->id])}}">
-                          @csrf 
-                          @method('delete')
-                              <button class="btn btn-danger btn-sm dltBtn" data-id={{$banner->id}} style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
-                        </form>
-                    </td>
-                </tr>  
-            @endforeach
-          </tbody>
-        </table>
-        <span style="float:right">{{$banners->links()}}</span>
-        @else
-          <h6 class="text-center">Slider yok!!! Lütfen slider ekleyin.</h6>
-        @endif
+<div class="banner-index">
+
+  @include('backend.layouts.notification')
+
+  <div class="card bi-card mb-4">
+    <div class="bi-header">
+      <div>
+        <h5 class="mb-0 font-weight-bold">Slider Listesi</h5>
+        <small class="text-muted">
+          Toplam {{ method_exists($banners, 'total') ? $banners->total() : count($banners) }} slider
+        </small>
       </div>
+      <a href="{{ route('banner.create') }}" class="btn btn-primary bi-add" data-toggle="tooltip" data-placement="bottom" title="Yeni slider ekle">
+        <i class="fas fa-plus mr-1"></i> Slider Ekle
+      </a>
     </div>
+
+    <div class="card-body pt-2">
+      @if(count($banners) > 0)
+        <div class="table-responsive">
+          <table class="table bi-table" id="banner-dataTable" width="100%" cellspacing="0">
+            <thead>
+              <tr>
+                <th style="width:70px">#</th>
+                <th>Slider</th>
+                <th style="width:140px">Durum</th>
+                <th style="width:120px" class="text-right">Eylem</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach($banners as $banner)
+                <tr>
+                  <td class="text-muted font-weight-bold">{{ $banner->id }}</td>
+
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <img src="{{ $banner->photo ? $banner->photo : asset('backend/img/thumbnail-default.jpg') }}"
+                           class="bi-thumb mr-3" alt="{{ $banner->title }}">
+                      <div class="font-weight-bold text-dark">{{ $banner->title }}</div>
+                    </div>
+                  </td>
+
+                  <td>
+                    @if($banner->status == 'active')
+                      <span class="bi-badge bi-active"><span class="bi-dot"></span> Aktif</span>
+                    @else
+                      <span class="bi-badge bi-inactive"><span class="bi-dot"></span> Pasif</span>
+                    @endif
+                  </td>
+
+                  <td class="text-right">
+                    <div class="d-inline-flex">
+                      <a href="{{ route('banner.edit', $banner->id) }}"
+                         class="bi-action bi-edit mr-1" data-toggle="tooltip" data-placement="bottom" title="Düzenle">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                      <form method="POST" action="{{ route('banner.destroy', [$banner->id]) }}" class="m-0">
+                        @csrf
+                        @method('delete')
+                        <button type="submit" class="bi-action bi-delete dltBtn" data-id="{{ $banner->id }}"
+                                data-toggle="tooltip" data-placement="bottom" title="Sil">
+                          <i class="fas fa-trash-alt"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+
+        @if(method_exists($banners, 'links'))
+          <div class="d-flex justify-content-end mt-3">{{ $banners->links() }}</div>
+        @endif
+      @else
+        <div class="bi-empty">
+          <div class="bi-empty-icon"><i class="fas fa-images"></i></div>
+          <h6 class="font-weight-bold mb-1">Henüz slider yok</h6>
+          <p class="text-muted mb-3">İlk sliderınızı ekleyerek başlayın.</p>
+          <a href="{{ route('banner.create') }}" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Slider Ekle</a>
+        </div>
+      @endif
+    </div>
+  </div>
 </div>
 @endsection
 
 @push('styles')
-  <link href="{{asset('backend/vendor/datatables/dataTables.bootstrap4.min.css')}}" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.css" />
+  <link href="{{ asset('backend/vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
   <style>
-      div.dataTables_wrapper div.dataTables_paginate{
-          display: none;
-      }
-      .zoom {
-        transition: transform .2s; /* Animation */
-      }
+    .banner-index .bi-card { border: 0; border-radius: 14px; box-shadow: 0 2px 12px rgba(20, 30, 60, .07); overflow: hidden; }
+    .banner-index .bi-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 12px; }
+    .banner-index .bi-add { border-radius: 10px; font-weight: 600; padding: 8px 16px; }
 
-      .zoom:hover {
-        transform: scale(3.2);
-      }
+    /* Tablo */
+    .banner-index .bi-table { border: 0; margin-bottom: 0; }
+    .banner-index .bi-table thead th { border: 0; border-bottom: 1px solid #e8ebf3; background: #f7f8fc; color: #6b7280; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; padding: 12px 14px; }
+    .banner-index .bi-table tbody td { border: 0; border-bottom: 1px solid #f0f2f8; vertical-align: middle; padding: 14px; }
+    .banner-index .bi-table tbody tr { transition: background .15s; }
+    .banner-index .bi-table tbody tr:hover { background: #fafbff; }
+
+    /* Küçük resim */
+    .banner-index .bi-thumb { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid #e8ebf3; transition: transform .2s, box-shadow .2s; }
+    .banner-index .bi-thumb:hover { transform: scale(1.06); box-shadow: 0 6px 16px rgba(20, 30, 60, .18); }
+
+    /* Durum rozeti */
+    .banner-index .bi-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+    .banner-index .bi-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .banner-index .bi-active   { background: #e6f7ee; color: #17a05d; }
+    .banner-index .bi-inactive { background: #fff4e0; color: #d98200; }
+
+    /* Eylem butonları */
+    .banner-index .bi-action { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; cursor: pointer; transition: transform .15s, background .15s, color .15s; }
+    .banner-index .bi-action:hover { transform: translateY(-1px); }
+    .banner-index .bi-action:focus { outline: none; }
+    .banner-index .bi-edit   { background: #eaf0ff; color: #4e73df; }
+    .banner-index .bi-edit:hover   { background: #4e73df; color: #fff; text-decoration: none; }
+    .banner-index .bi-delete { background: #fdecea; color: #e74a3b; }
+    .banner-index .bi-delete:hover { background: #e74a3b; color: #fff; }
+
+    /* Boş durum */
+    .banner-index .bi-empty { text-align: center; padding: 56px 16px; }
+    .banner-index .bi-empty-icon { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; background: #eaf0ff; color: #4e73df; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+
+    /* DataTables */
+    .banner-index div.dataTables_wrapper div.dataTables_filter input { border-radius: 10px; }
   </style>
 @endpush
 
 @push('scripts')
-
-  <!-- Page level plugins -->
-  <script src="{{asset('backend/vendor/datatables/jquery.dataTables.min.js')}}"></script>
-  <script src="{{asset('backend/vendor/datatables/dataTables.bootstrap4.min.js')}}"></script>
+  <script src="{{ asset('backend/vendor/datatables/jquery.dataTables.min.js') }}"></script>
+  <script src="{{ asset('backend/vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
-
-  <!-- Page level custom scripts -->
-  <script src="{{asset('backend/js/demo/datatables-demo.js')}}"></script>
   <script>
-      
-      $('#banner-dataTable').DataTable( {
-            "columnDefs":[
-                {
-                    "orderable":false,
-                    "targets":[3,4,5]
-                }
-            ]
-        } );
+    $(document).ready(function () {
+      $.ajaxSetup({
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+      });
 
-        // Sweet alert
+      // Sayfalama Laravel tarafında yapılıyor; DataTables sadece arama ve sıralama için
+      $('#banner-dataTable').DataTable({
+        paging: false,
+        info: false,
+        columnDefs: [{ orderable: false, targets: [2, 3] }]
+      });
 
-        function deleteData(id){
-            
-        }
-  </script>
-  <script>
-      $(document).ready(function(){
-        $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
+      // Silme onayı
+      $(document).on('click', '.dltBtn', function (e) {
+        e.preventDefault();
+        var form = $(this).closest('form');
+
+        swal({
+          title: 'Emin misiniz?',
+          text: 'Silinen veriler geri getirilemez!',
+          icon: 'warning',
+          buttons: ['Vazgeç', 'Evet, sil'],
+          dangerMode: true,
+        }).then(function (willDelete) {
+          if (willDelete) {
+            form.submit();
+          }
         });
-          $('.dltBtn').click(function(e){
-            var form=$(this).closest('form');
-              var dataID=$(this).data('id');
-              // alert(dataID);
-              e.preventDefault();
-              swal({
-                    title: "Emin Misni?",
-                    text: "Silinen veriler geri getirilemez!",
-                    icon: "warning",
-                    buttons: true,
-                    dangerMode: true,
-                })
-                .then((willDelete) => {
-                    if (willDelete) {
-                       form.submit();
-                    } else {
-                        swal("Veriler silinmedi!");
-                    }
-                });
-          })
-      })
+      });
+    });
   </script>
 @endpush

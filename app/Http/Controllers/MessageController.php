@@ -59,7 +59,7 @@ class MessageController extends Controller
         $data['e_posta']=$message->e_posta;
         $data['telefon']=$message->telefon;
         $data['message']=$message->message;
-        // return $data;    
+        // return $data;
         event(new MessageSent($data));
         exit();
 
@@ -73,15 +73,14 @@ class MessageController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show(Request $request,string $locale, $id)
+    public function show(Request $request, $id)
     {
         $message=Message::find($id);
         if($message){
             $message->read_at=\Carbon\Carbon::now();
             $message->save();
             return view('backend.message.show')
-            ->with('message',$message)
-            ->with('locale',$locale);
+            ->with('message',$message);
         }
         else{
             return back();

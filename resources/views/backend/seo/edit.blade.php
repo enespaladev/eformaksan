@@ -1,1657 +1,312 @@
 @extends('backend.layouts.master')
 
+@php
+    // Dil görünümleri (bayrak ve etiket)
+    $localeMeta = [
+        'tr' => ['flag' => 'tr', 'label' => 'Türkçe'],
+        'en' => ['flag' => 'gb', 'label' => 'English'],
+        'ru' => ['flag' => 'ru', 'label' => 'Русский'],
+        'ar' => ['flag' => 'sa', 'label' => 'العربية'],
+    ];
+
+    $meta = $localeMeta[$seo->locale] ?? ['flag' => $seo->locale, 'label' => strtoupper($seo->locale)];
+    $pageVal = $pages[$seo->page_key] ?? $seo->page_key;
+    $pageLabel = is_array($pageVal) ? $pageVal['label'] ?? $seo->page_key : $pageVal;
+    $isRtl = $seo->locale === 'ar';
+@endphp
+
 @section('main-content')
-    <div class="card">
-        <article class='tab-area'>
-            <div class="row">
-                <article class='tabs'>
-                    <div class="col-md-3">
-                        <button id='tab1' class='tab1 tablinks isActive'><i class="fi fi-tr"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab2' class='tab2 tablinks'><i class="fi fi-gb"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab3' class='tab3 tablinks'><i class="fi fi-ru"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab4' class='tab4 tablinks'><i class="fi fi-sa"></i></button>
-                    </div>
-                </article>
+    <div class="container-fluid">
+
+        <form method="post" action="{{ route('seo.update', $seo->id) }}" class="seo-form" id="seo-form">
+            @csrf
+            @method('PATCH')
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0 font-weight-bold">SEO Ayarını Düzenle</h4>
+                    <small class="text-muted">{{ $pageLabel }} · {{ $meta['label'] }}</small>
+                </div>
+                <a href="{{ route('seo.index', ['locale' => $seo->locale]) }}" class="btn btn-light border">
+                    <i class="fa fa-arrow-left"></i> Geri
+                </a>
             </div>
 
-            <!---------------------- TÜRKÇE ---------------------->
-            <div class='accordion-tab tab1 isActive'></div>
-            <article id='tab1-content' class='tab-content'>
-                <article class='tab-text'>
-                    {{-- {{dd($seo->id)}} --}}
-                    <form method="post" action="{{ route('seo.update', $seo->id) }}">
-                        @csrf
-                        @method('PATCH')
+            <div class="row">
+                {{-- SOL: İçerik --}}
+                <div class="col-lg-8 mb-4">
+                    <div class="card sf-card">
+                        <div class="card-body sf-body">
 
-                        {{-- ?Title Tag --}}
-                        <h5 class="card-header bg-gradient-light text-dark">Title Tag Ekle (TR)</h5>
+                            <div class="form-group">
+                                <label for="title" class="sf-label">
+                                    <span>Title Tag</span>
+                                    <span class="sf-count" data-for="title" data-max="60"></span>
+                                </label>
+                                <input id="title" type="text" name="title" value="{{ old('title', $seo->title) }}"
+                                    class="form-control form-control-lg sf-counted @error('title') is-invalid @enderror"
+                                    placeholder="Sayfa başlığı (Title Tag)" maxlength="255"
+                                    @if ($isRtl) dir="rtl" @endif>
+                                @error('title')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="form-group">
+                                <label for="description" class="sf-label">
+                                    <span>Description Tag</span>
+                                    <span class="sf-count" data-for="description" data-max="160"></span>
+                                </label>
+                                <textarea id="description" name="description" rows="4"
+                                    class="form-control sf-counted @error('description') is-invalid @enderror"
+                                    placeholder="Sayfa açıklaması (Description Tag)" @if ($isRtl) dir="rtl" @endif>{{ old('description', $seo->description) }}</textarea>
+                                @error('description')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="form-group mb-0">
+                                <label for="keywords" class="sf-label">
+                                    <span>Keywords Tag</span>
+                                    <span class="sf-hint">virgülle ayırın</span>
+                                </label>
+                                <input id="keywords" type="text" name="keywords"
+                                    value="{{ old('keywords', $seo->keywords) }}"
+                                    class="form-control @error('keywords') is-invalid @enderror"
+                                    placeholder="anahtar kelime 1, anahtar kelime 2"
+                                    @if ($isRtl) dir="rtl" @endif>
+                                @error('keywords')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                        </div>
+                    </div>
+
+                    {{-- Arama sonucu önizlemesi --}}
+                    <div class="card sf-card mt-4">
                         <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Ana Sayfa Title Tag (TR)</label>
-                                        <input id="inputTitle" type="text" name="anasayfa_title"
-                                            placeholder="Ana Sayfa Title Tag Ekle (TR)" value="{{ $seo->anasayfa_title }}"
-                                            class="form-control">
-                                        @error('anasayfa_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Kurumsal Title Tag (TR)</label>
-                                        <input id="inputTitle" type="text" name="kurumsal_title"
-                                            placeholder="Kurumsal Title Tag Ekle (TR)" value="{{ $seo->kurumsal_title }}"
-                                            class="form-control">
-                                        @error('kurumsal_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Ürünler Title Tag (TR)</label>
-                                        <input id="inputTitle" type="text" name="urunler_title"
-                                            placeholder="Ürünler Title Tag Ekle (TR)" value="{{ $seo->urunler_title }}"
-                                            class="form-control">
-                                        @error('urunler_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Ürün Detay Title Tag (TR)</label>
-                                        <input id="inputTitle" type="text" name="urun_detay_title"
-                                            placeholder="Ürün Detay Title Tag Ekle (TR)"
-                                            value="{{ $seo->urun_detay_title }}" class="form-control">
-                                        @error('urun_detay_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Bayilik Title Tag (TR)</label>
-                                        <input id="inputTitle" type="text" name="bayilik_title"
-                                            placeholder="Bayilik Title Tag Ekle (TR)" value="{{ $seo->bayilik_title }}"
-                                            class="form-control">
-                                        @error('bayilik_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Blog Title Tag (TR)</label>
-                                        <input id="inputTitle" type="text" name="blog_title"
-                                            placeholder="Blog Title Tag Ekle (TR)" value="{{ $seo->blog_title }}"
-                                            class="form-control">
-                                        @error('blog_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Blog Detay Title Tag (TR)</label>
-                                        <input id="inputTitle" type="text" name="blog_detay_title"
-                                            placeholder="Blog Detay Title Tag Ekle (TR)"
-                                            value="{{ $seo->blog_detay_title }}" class="form-control">
-                                        @error('blog_detay_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">İnsan Kaynakları Title Tag
-                                            (TR)</label>
-                                        <input id="inputTitle" type="text" name="insan_kaynaklari_title"
-                                            placeholder="İnsan Kaynakları Title Tag Ekle (TR)"
-                                            value="{{ $seo->insan_kaynaklari_title }}" class="form-control">
-                                        @error('insan_kaynaklari_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">İletişim Title Tag (TR)</label>
-                                        <input id="inputTitle" type="text" name="iletisim_title"
-                                            placeholder="İletişim Title Tag Ekle (TR)" value="{{ $seo->iletisim_title }}"
-                                            class="form-control">
-                                        @error('iletisim_title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
+                            <h6 class="font-weight-bold mb-3"><i class="fab fa-google mr-1 text-primary"></i> Arama sonucu
+                                önizlemesi</h6>
+                            <div class="sf-serp" id="sf-serp" @if ($isRtl) dir="rtl" @endif>
+                                <div class="sf-serp-url">siteniz.com › {{ $seo->page_key }}</div>
+                                <div class="sf-serp-title" id="sf-prev-title"></div>
+                                <div class="sf-serp-desc" id="sf-prev-desc"></div>
                             </div>
                         </div>
+                    </div>
+                </div>
 
-                        {{-- ? Title Tag Sonu --}}
-
-                        {{-- ! Description Tag --}}
-                        <h5 class="card-header bg-gradient-warning text-white ">Description Tag Ekle (TR)</h5>
+                {{-- SAĞ: Kayıt bilgisi ve eylemler --}}
+                <div class="col-lg-4 mb-4">
+                    <div class="card sf-card sf-sticky">
                         <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">Ana Sayfa Description Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="anasayfa_description"
-                                            placeholder="Ana Sayfa Description Tag Ekle (TR)"
-                                            value="{{ $seo->anasayfa_description }}" class="form-control">
-                                        @error('anasayfa_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                            <h6 class="font-weight-bold mb-3">Kayıt</h6>
+
+                            <div class="sf-meta">
+                                <div class="sf-meta-row">
+                                    <span class="sf-meta-key">Sayfa</span>
+                                    <span class="sf-meta-val">{{ $pageLabel }}</span>
                                 </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">Kurumsal Description Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="kurumsal_description"
-                                            placeholder="Kurumsal Description Tag Ekle (TR)"
-                                            value="{{ $seo->kurumsal_description }}" class="form-control">
-                                        @error('kurumsal_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                                <div class="sf-meta-row">
+                                    <span class="sf-meta-key">Dil</span>
+                                    <span class="sf-meta-val"><span
+                                            class="fi fi-{{ $meta['flag'] }} mr-1"></span>{{ $meta['label'] }}</span>
                                 </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">Ürünler Description Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="urunler_description"
-                                            placeholder="Ürünler Description Tag Ekle (TR)"
-                                            value="{{ $seo->urunler_description }}" class="form-control">
-                                        @error('urunler_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">Ürün Detay Description Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="urun_detay_description"
-                                            placeholder="Ürün Detay Description Tag Ekle (TR)"
-                                            value="{{ $seo->urun_detay_description }}" class="form-control">
-                                        @error('urun_detay_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">Bayilik Description Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="bayilik_description"
-                                            placeholder="Bayilik Description Tag Ekle (TR)"
-                                            value="{{ $seo->bayilik_description }}" class="form-control">
-                                        @error('bayilik_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">Blog Description Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="blog_description"
-                                            placeholder="Blog Description Tag Ekle (TR)"
-                                            value="{{ $seo->blog_description }}" class="form-control">
-                                        @error('blog_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">Blog Detay Description Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="blog_detay_description"
-                                            placeholder="Blog Detay Description Tag Ekle (TR)"
-                                            value="{{ $seo->blog_detay_description }}" class="form-control">
-                                        @error('blog_detay_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">İnsan Kaynakları Description
-                                            Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="insan_kaynaklari_description"
-                                            placeholder="İnsan Kaynakları Description Tag Ekle (TR)"
-                                            value="{{ $seo->insan_kaynaklari_description }}" class="form-control">
-                                        @error('insan_kaynaklari_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputdescription" class="col-form-label">İletişim Description Tag
-                                            (TR)</label>
-                                        <input id="inputdescription" type="text" name="iletisim_description"
-                                            placeholder="İletişim Description Tag Ekle (TR)"
-                                            value="{{ $seo->iletisim_description }}" class="form-control">
-                                        @error('iletisim_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
                             </div>
+
+                            <button type="submit" class="btn btn-success btn-block btn-lg mb-2">
+                                <i class="fa fa-check"></i> Güncelle
+                            </button>
+                            <button type="reset" class="btn btn-light border btn-block">
+                                <i class="fa fa-undo"></i> Sıfırla
+                            </button>
                         </div>
-                        {{-- ! Description Tag Sonu --}}
-
-                        {{-- TODO Keywords Tag --}}
-                        <h5 class="card-header bg-gradient-danger text-white ">Keywords Tag Ekle (TR)</h5>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">Ana Sayfa Keywords Tag
-                                            (TR)</label>
-                                        <input id="inputkeywords" type="text" name="anasayfa_keywords"
-                                            placeholder="Ana Sayfa Keywords Tag Ekle (TR)"
-                                            value="{{ $seo->anasayfa_keywords }}" class="form-control">
-                                        @error('anasayfa_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">Kurumsal Keywords Tag
-                                            (TR)</label>
-                                        <input id="inputkeywords" type="text" name="kurumsal_keywords"
-                                            placeholder="Kurumsal Keywords Tag Ekle (TR)"
-                                            value="{{ $seo->kurumsal_keywords }}" class="form-control">
-                                        @error('kurumsal_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">Ürünler Keywords Tag
-                                            (TR)</label>
-                                        <input id="inputkeywords" type="text" name="urunler_keywords"
-                                            placeholder="Ürünler Keywords Tag Ekle (TR)"
-                                            value="{{ $seo->urunler_keywords }}" class="form-control">
-                                        @error('urunler_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">Ürün Detay Keywords Tag
-                                            (TR)</label>
-                                        <input id="inputkeywords" type="text" name="urun_detay_keywords"
-                                            placeholder="Ürün Detay Keywords Tag Ekle (TR)"
-                                            value="{{ $seo->urun_detay_keywords }}" class="form-control">
-                                        @error('urun_detay_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">Bayilik Keywords Tag
-                                            (TR)</label>
-                                        <input id="inputkeywords" type="text" name="bayilik_keywords"
-                                            placeholder="Bayilik Keywords Tag Ekle (TR)"
-                                            value="{{ $seo->bayilik_keywords }}" class="form-control">
-                                        @error('bayilik_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">Blog Keywords Tag (TR)</label>
-                                        <input id="inputkeywords" type="text" name="blog_keywords"
-                                            placeholder="Blog Keywords Tag Ekle (TR)" value="{{ $seo->blog_keywords }}"
-                                            class="form-control">
-                                        @error('blog_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">Blog Detay Keywords Tag
-                                            (TR)</label>
-                                        <input id="inputkeywords" type="text" name="blog_detay_keywords"
-                                            placeholder="Blog Detay Keywords Tag Ekle (TR)"
-                                            value="{{ $seo->blog_detay_keywords }}" class="form-control">
-                                        @error('blog_detay_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">İnsan Kaynakları Keywords Tag
-                                            (TR)</label>
-                                        <input id="inputkeywords" type="text" name="insan_kaynaklari_keywords"
-                                            placeholder="İnsan Kaynakları Keywords Tag Ekle (TR)"
-                                            value="{{ $seo->insan_kaynaklari_keywords }}" class="form-control">
-                                        @error('insan_kaynaklari_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputkeywords" class="col-form-label">İletişim Keywords Tag
-                                            (TR)</label>
-                                        <input id="inputkeywords" type="text" name="iletisim_keywords"
-                                            placeholder="İletişim Keywords Tag Ekle (TR)"
-                                            value="{{ $seo->iletisim_keywords }}" class="form-control">
-                                        @error('iletisim_keywords')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group mb-3">
-                                        <button type="reset" class="btn btn-warning">Sıfırla</button>
-                                        <button class="btn btn-success" type="submit">Gönder</button>
-                                    </div>
-                                </div>
-
-
-                            </div>
-                        </div>
-                        {{-- TODO Keywords Tag Sonu --}}
-                    </form>
-                </article>
-            </article>
-
-            <!---------------------- İNGİLİZCE ---------------------->
-            <div class='accordion-tab tab2'></div>
-            <article id='tab2-content' class='tab-content hidden'>
-                <article class='tab-text'>
-                    @php
-                        $seo_en = DB::table('seo_en')
-                            ->limit(1)
-                            ->get();
-                    @endphp
-
-                    @foreach ($seo_en as $item)
-                        <form method="post" action="{{ route('seo.update_en', $item->id) }}">
-                            @csrf
-                            @method('PATCH')
-
-                            {{-- ?Title Tag --}}
-                            <h5 class="card-header bg-gradient-light text-dark">Title Tag Ekle (EN)</h5>
-                            <div class="card-body">
-                                <div class="row">
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ana Sayfa Title Tag
-                                                (EN)</label>
-                                            <input id="inputTitle" type="text" name="anasayfa_title_en"
-                                                placeholder="Ana Sayfa Title Tag Ekle (EN)"
-                                                value="{{ $item->anasayfa_title_en }}" class="form-control">
-                                            @error('anasayfa_title_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Kurumsal Title Tag (EN)</label>
-                                            <input id="inputTitle" type="text" name="kurumsal_title_en"
-                                                placeholder="Kurumsal Title Tag Ekle (EN)"
-                                                value="{{ $item->kurumsal_title_en }}" class="form-control">
-                                            @error('kurumsal_title_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ürünler Title Tag (EN)</label>
-                                            <input id="inputTitle" type="text" name="urunler_title_en"
-                                                placeholder="Ürünler Title Tag Ekle (EN)"
-                                                value="{{ $item->urunler_title_en }}" class="form-control">
-                                            @error('urunler_title_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ürün Detay Title Tag
-                                                (EN)</label>
-                                            <input id="inputTitle" type="text" name="urun_detay_title_en"
-                                                placeholder="Ürün Detay Title Tag Ekle (EN)"
-                                                value="{{ $item->urun_detay_title_en }}" class="form-control">
-                                            @error('urun_detay_title_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Bayilik Title Tag (EN)</label>
-                                            <input id="inputTitle" type="text" name="bayilik_title_en"
-                                                placeholder="Bayilik Title Tag Ekle (EN)"
-                                                value="{{ $item->bayilik_title_en }}" class="form-control">
-                                            @error('bayilik_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Blog Title Tag (EN)</label>
-                                            <input id="inputTitle" type="text" name="blog_title_en"
-                                                placeholder="Blog Title Tag Ekle (EN)" value="{{ $item->blog_title_en }}"
-                                                class="form-control">
-                                            @error('blog_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Blog Detay Title Tag
-                                                (EN)</label>
-                                            <input id="inputTitle" type="text" name="blog_detay_title_en"
-                                                placeholder="Blog Detay Title Tag Ekle (EN)"
-                                                value="{{ $item->blog_detay_title_en }}" class="form-control">
-                                            @error('blog_detay_title_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">İnsan Kaynakları Title Tag
-                                                (EN)
-                                            </label>
-                                            <input id="inputTitle" type="text" name="insan_kaynaklari_title_en"
-                                                placeholder="İnsan Kaynakları Title Tag Ekle (EN)"
-                                                value="{{ $item->insan_kaynaklari_title_en }}" class="form-control">
-                                            @error('insan_kaynaklari_title_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">İletişim Title Tag (EN)</label>
-                                            <input id="inputTitle" type="text" name="iletisim_title_en"
-                                                placeholder="İletişim Title Tag Ekle (EN)"
-                                                value="{{ $item->iletisim_title_en }}" class="form-control">
-                                            @error('iletisim_title_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-
-                            {{-- ? Title Tag Sonu --}}
-
-                            {{-- ! Description Tag --}}
-                            <h5 class="card-header bg-gradient-warning text-white ">Description Tag Ekle (EN)</h5>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ana Sayfa Description Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text" name="anasayfa_description_en"
-                                                placeholder="Ana Sayfa Description Tag Ekle (EN)"
-                                                value="{{ $item->anasayfa_description_en }}" class="form-control">
-                                            @error('anasayfa_description_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Kurumsal Description Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text" name="kurumsal_description_en"
-                                                placeholder="Kurumsal Description Tag Ekle (EN)"
-                                                value="{{ $item->kurumsal_description_en }}" class="form-control">
-                                            @error('kurumsal_description_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ürünler Description Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text" name="urunler_description_en"
-                                                placeholder="Ürünler Description Tag Ekle (EN)"
-                                                value="{{ $item->urunler_description_en }}" class="form-control">
-                                            @error('urunler_description_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ürün Detay Description
-                                                Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text" name="urun_detay_description_en"
-                                                placeholder="Ürün Detay Description Tag Ekle (EN)"
-                                                value="{{ $item->urun_detay_description_en }}" class="form-control">
-                                            @error('urun_detay_description_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Bayilik Description Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text" name="bayilik_description_en"
-                                                placeholder="Bayilik Description Tag Ekle (EN)"
-                                                value="{{ $item->bayilik_description_en }}" class="form-control">
-                                            @error('bayilik_description_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Blog Description Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text" name="blog_description_en"
-                                                placeholder="Blog Description Tag Ekle (EN)"
-                                                value="{{ $item->blog_description_en }}" class="form-control">
-                                            @error('blog_description_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Blog Detay Description
-                                                Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text" name="blog_detay_description_en"
-                                                placeholder="Blog Detay Description Tag Ekle (EN)"
-                                                value="{{ $item->blog_detay_description_en }}" class="form-control">
-                                            @error('blog_detay_description_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">İnsan Kaynakları
-                                                Description
-                                                Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text"
-                                                name="insan_kaynaklari_description_en"
-                                                placeholder="İnsan Kaynakları Description Tag Ekle (EN)"
-                                                value="{{ $item->insan_kaynaklari_description_en }}"
-                                                class="form-control">
-                                            @error('insan_kaynaklari_description')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">İletişim Description Tag
-                                                (EN)</label>
-                                            <input id="inputdescription" type="text" name="iletisim_description_en"
-                                                placeholder="İletişim Description Tag Ekle (EN)"
-                                                value="{{ $item->iletisim_description_en }}" class="form-control">
-                                            @error('iletisim_description_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                            {{-- ! Description Tag Sonu --}}
-
-                            {{-- TODO Keywords Tag --}}
-                            <h5 class="card-header bg-gradient-danger text-white ">Keywords Tag Ekle (EN)</h5>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ana Sayfa Keywords Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="anasayfa_keywords_en"
-                                                placeholder="Ana Sayfa Keywords Tag Ekle (EN)"
-                                                value="{{ $item->anasayfa_keywords_en }}" class="form-control">
-                                            @error('anasayfa_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Kurumsal Keywords Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="kurumsal_keywords_en"
-                                                placeholder="Kurumsal Keywords Tag Ekle (EN)"
-                                                value="{{ $item->kurumsal_keywords_en }}" class="form-control">
-                                            @error('kurumsal_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ürünler Keywords Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="urunler_keywords_en"
-                                                placeholder="Ürünler Keywords Tag Ekle (EN)"
-                                                value="{{ $item->urunler_keywords_en }}" class="form-control">
-                                            @error('urunler_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ürün Detay Keywords Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="urun_detay_keywords_en"
-                                                placeholder="Ürün Detay Keywords Tag Ekle (EN)"
-                                                value="{{ $item->urun_detay_keywords_en }}" class="form-control">
-                                            @error('urun_detay_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Bayilik Keywords Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="bayilik_keywords_en"
-                                                placeholder="Bayilik Keywords Tag Ekle (EN)"
-                                                value="{{ $item->bayilik_keywords_en }}" class="form-control">
-                                            @error('bayilik_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Blog Keywords Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="blog_keywords_en"
-                                                placeholder="Blog Keywords Tag Ekle (EN)"
-                                                value="{{ $item->blog_keywords_en }}" class="form-control">
-                                            @error('blog_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Blog Detay Keywords Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="blog_detay_keywords_en"
-                                                placeholder="Blog Detay Keywords Tag Ekle (EN)"
-                                                value="{{ $item->blog_detay_keywords_en }}" class="form-control">
-                                            @error('blog_detay_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">İnsan Kaynakları Keywords
-                                                Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="insan_kaynaklari_keywords_en"
-                                                placeholder="İnsan Kaynakları Keywords Tag Ekle (EN)"
-                                                value="{{ $item->insan_kaynaklari_keywords_en }}" class="form-control">
-                                            @error('insan_kaynaklari_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">İletişim Keywords Tag
-                                                (EN)</label>
-                                            <input id="inputkeywords" type="text" name="iletisim_keywords_en"
-                                                placeholder="İletişim Keywords Tag Ekle (EN)"
-                                                value="{{ $item->iletisim_keywords_en }}" class="form-control">
-                                            @error('iletisim_keywords_en')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-12">
-                                        <div class="form-group mb-3">
-                                            <button type="reset" class="btn btn-warning">Sıfırla</button>
-                                            <button class="btn btn-success" type="submit">Gönder</button>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                            {{-- TODO Keywords Tag Sonu --}}
-                        </form>
-                    @endforeach
-                </article>
-            </article>
-
-            <!---------------------- RUSÇA ---------------------->
-            <div class='accordion-tab tab3'></div>
-            <article id='tab3-content' class='tab-content hidden'>
-                <article class='tab-text'>
-                    @php
-                        $seo_ru = DB::table('seo_ru')
-                            ->limit(1)
-                            ->get();
-                    @endphp
-
-                    @foreach ($seo_ru as $item)
-                        <form method="post" action="{{ route('seo.update_ru', $item->id) }}">
-                            @csrf
-                            @method('PATCH')
-                            {{-- ?Title Tag --}}
-                            <h5 class="card-header bg-gradient-light text-dark">Title Tag Ekle (RU)</h5>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ana Sayfa Title Tag
-                                                (RU)</label>
-                                            <input id="inputTitle" type="text" name="anasayfa_title_ru"
-                                                placeholder="Ana Sayfa Title Tag Ekle (RU)"
-                                                value="{{ $item->anasayfa_title_ru }}" class="form-control">
-                                            @error('anasayfa_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Kurumsal Title Tag (RU)</label>
-                                            <input id="inputTitle" type="text" name="kurumsal_title_ru"
-                                                placeholder="Kurumsal Title Tag Ekle (RU)"
-                                                value="{{ $item->kurumsal_title_ru }}" class="form-control">
-                                            @error('kurumsal_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ürünler Title Tag (RU)</label>
-                                            <input id="inputTitle" type="text" name="urunler_title_ru"
-                                                placeholder="Ürünler Title Tag Ekle (RU)"
-                                                value="{{ $item->urunler_title_ru }}" class="form-control">
-                                            @error('urunler_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ürün Detay Title Tag
-                                                (RU)</label>
-                                            <input id="inputTitle" type="text" name="urun_detay_title_ru"
-                                                placeholder="Ürün Detay Title Tag Ekle (RU)"
-                                                value="{{ $item->urun_detay_title_ru }}" class="form-control">
-                                            @error('urun_detay_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Bayilik Title Tag (RU)</label>
-                                            <input id="inputTitle" type="text" name="bayilik_title_ru"
-                                                placeholder="Bayilik Title Tag Ekle (RU)"
-                                                value="{{ $item->bayilik_title_ru }}" class="form-control">
-                                            @error('bayilik_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Blog Title Tag (RU)</label>
-                                            <input id="inputTitle" type="text" name="blog_title_ru"
-                                                placeholder="Blog Title Tag Ekle (RU)"
-                                                value="{{ $item->blog_title_ru }}" class="form-control">
-                                            @error('blog_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Blog Detay Title Tag
-                                                (RU)</label>
-                                            <input id="inputTitle" type="text" name="blog_detay_title_ru"
-                                                placeholder="Blog Detay Title Tag Ekle (RU)"
-                                                value="{{ $item->blog_detay_title_ru }}" class="form-control">
-                                            @error('blog_detay_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">İnsan Kaynakları Title Tag
-                                                (RU)
-                                            </label>
-                                            <input id="inputTitle" type="text" name="insan_kaynaklari_title_ru"
-                                                placeholder="İnsan Kaynakları Title Tag Ekle (RU)"
-                                                value="{{ $item->insan_kaynaklari_title_ru }}" class="form-control">
-                                            @error('insan_kaynaklari_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">İletişim Title Tag (RU)</label>
-                                            <input id="inputTitle" type="text" name="iletisim_title_ru"
-                                                placeholder="İletişim Title Tag Ekle (RU)"
-                                                value="{{ $item->iletisim_title_ru }}" class="form-control">
-                                            @error('iletisim_title_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            {{-- ? Title Tag Sonu --}}
-
-                            {{-- ! Description Tag --}}
-                            <h5 class="card-header bg-gradient-warning text-white ">Description Tag Ekle (RU)</h5>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ana Sayfa Description Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text" name="anasayfa_description_ru"
-                                                placeholder="Ana Sayfa Description Tag Ekle (RU)"
-                                                value="{{ $item->anasayfa_description_ru }}" class="form-control">
-                                            @error('anasayfa_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Kurumsal Description Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text" name="kurumsal_description_ru"
-                                                placeholder="Kurumsal Description Tag Ekle (RU)"
-                                                value="{{ $item->kurumsal_description_ru }}" class="form-control">
-                                            @error('kurumsal_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ürünler Description Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text" name="urunler_description_ru"
-                                                placeholder="Ürünler Description Tag Ekle (RU)"
-                                                value="{{ $item->urunler_description_ru }}" class="form-control">
-                                            @error('urunler_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ürün Detay Description
-                                                Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text" name="urun_detay_description_ru"
-                                                placeholder="Ürün Detay Description Tag Ekle (RU)"
-                                                value="{{ $item->urun_detay_description_ru }}" class="form-control">
-                                            @error('urun_detay_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Bayilik Description Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text" name="bayilik_description_ru"
-                                                placeholder="Bayilik Description Tag Ekle (RU)"
-                                                value="{{ $item->bayilik_description_ru }}" class="form-control">
-                                            @error('bayilik_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Blog Description Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text" name="blog_description_ru"
-                                                placeholder="Blog Description Tag Ekle (RU)"
-                                                value="{{ $item->blog_description_ru }}" class="form-control">
-                                            @error('blog_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Blog Detay Description
-                                                Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text" name="blog_detay_description_ru"
-                                                placeholder="Blog Detay Description Tag Ekle (RU)"
-                                                value="{{ $item->blog_detay_description_ru }}" class="form-control">
-                                            @error('blog_detay_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">İnsan Kaynakları
-                                                Description
-                                                Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text"
-                                                name="insan_kaynaklari_description_ru"
-                                                placeholder="İnsan Kaynakları Description Tag Ekle (RU)"
-                                                value="{{ $item->insan_kaynaklari_description_ru }}"
-                                                class="form-control">
-                                            @error('insan_kaynaklari_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">İletişim Description Tag
-                                                (RU)</label>
-                                            <input id="inputdescription" type="text" name="iletisim_description_ru"
-                                                placeholder="İletişim Description Tag Ekle (RU)"
-                                                value="{{ $item->iletisim_description_ru }}" class="form-control">
-                                            @error('iletisim_description_ru')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                            {{-- ! Description Tag Sonu --}}
-
-                            {{-- TODO Keywords Tag --}}
-                            <h5 class="card-header bg-gradient-danger text-white ">Keywords Tag Ekle (RU)</h5>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ana Sayfa Keywords Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="anasayfa_keywords_ru"
-                                                placeholder="Ana Sayfa Keywords Tag Ekle (RU)"
-                                                value="{{ $item->anasayfa_keywords_ru }}" class="form-control">
-                                            @error('anasayfa_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Kurumsal Keywords Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="kurumsal_keywords_ru"
-                                                placeholder="Kurumsal Keywords Tag Ekle (RU)"
-                                                value="{{ $item->kurumsal_keywords_ru }}" class="form-control">
-                                            @error('kurumsal_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ürünler Keywords Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="urunler_keywords_ru"
-                                                placeholder="Ürünler Keywords Tag Ekle (RU)"
-                                                value="{{ $item->urunler_keywords_ru }}" class="form-control">
-                                            @error('urunler_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ürün Detay Keywords Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="urun_detay_keywords_ru"
-                                                placeholder="Ürün Detay Keywords Tag Ekle (RU)"
-                                                value="{{ $item->urun_detay_keywords_ru }}" class="form-control">
-                                            @error('urun_detay_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Bayilik Keywords Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="bayilik_keywords_ru"
-                                                placeholder="Bayilik Keywords Tag Ekle (RU)"
-                                                value="{{ $item->bayilik_keywords_ru }}" class="form-control">
-                                            @error('bayilik_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Blog Keywords Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="blog_keywords_ru"
-                                                placeholder="Blog Keywords Tag Ekle (RU)"
-                                                value="{{ $item->blog_keywords_ru }}" class="form-control">
-                                            @error('blog_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Blog Detay Keywords Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="blog_detay_keywords_ru"
-                                                placeholder="Blog Detay Keywords Tag Ekle (RU)"
-                                                value="{{ $item->blog_detay_keywords_ru }}" class="form-control">
-                                            @error('blog_detay_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">İnsan Kaynakları Keywords
-                                                Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="insan_kaynaklari_keywords_ru"
-                                                placeholder="İnsan Kaynakları Keywords Tag Ekle (RU)"
-                                                value="{{ $item->insan_kaynaklari_keywords_ru }}" class="form-control">
-                                            @error('insan_kaynaklari_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">İletişim Keywords Tag
-                                                (RU)</label>
-                                            <input id="inputkeywords" type="text" name="iletisim_keywords_ru"
-                                                placeholder="İletişim Keywords Tag Ekle (RU)"
-                                                value="{{ $item->iletisim_keywords_ru }}" class="form-control">
-                                            @error('iletisim_keywords')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-12">
-                                        <div class="form-group mb-3">
-                                            <button type="reset" class="btn btn-warning">Sıfırla</button>
-                                            <button class="btn btn-success" type="submit">Gönder</button>
-                                        </div>
-                                    </div>
-
-
-                                </div>
-                            </div>
-                            {{-- TODO Keywords Tag Sonu --}}
-                        </form>
-                    @endforeach
-                </article>
-            </article>
-
-            <!---------------------- ARAPÇA ---------------------->
-            <div class='accordion-tab tab4'></div>
-            <article id='tab4-content' class='tab-content hidden'>
-                <article class='tab-text'>
-                    @php
-                        $seo_ar = DB::table('seo_ar')
-                            ->limit(1)
-                            ->get();
-                    @endphp
-
-                    @foreach ($seo_ar as $item)
-                    <form method="post" action="{{ route('seo.update_ar', $item->id) }}">
-                            @csrf
-                            @method('PATCH')
-                            {{-- ?Title Tag --}}
-                            <h5 class="card-header bg-gradient-light text-dark">Title Tag Ekle (AR)</h5>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ana Sayfa Title Tag
-                                                (AR)</label>
-                                            <input id="inputTitle" type="text" name="anasayfa_title_ar"
-                                                placeholder="Ana Sayfa Title Tag Ekle (AR)"
-                                                value="{{ $item->anasayfa_title_ar }}" class="form-control">
-                                            @error('anasayfa_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Kurumsal Title Tag (AR)</label>
-                                            <input id="inputTitle" type="text" name="kurumsal_title_ar"
-                                                placeholder="Kurumsal Title Tag Ekle (AR)"
-                                                value="{{ $item->kurumsal_title_ar }}" class="form-control">
-                                            @error('kurumsal_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ürünler Title Tag
-                                                (AR)</label>
-                                            <input id="inputTitle" type="text" name="urunler_title_ar"
-                                                placeholder="Ürünler Title Tag Ekle (AR)"
-                                                value="{{ $item->urunler_title_ar }}" class="form-control">
-                                            @error('urunler_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Ürün Detay Title Tag
-                                                (AR)</label>
-                                            <input id="inputTitle" type="text" name="urun_detay_title_ar"
-                                                placeholder="Ürün Detay Title Tag Ekle (AR)"
-                                                value="{{ $item->urun_detay_title_ar }}" class="form-control">
-                                            @error('urun_detay_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Bayilik Title Tag
-                                                (AR)</label>
-                                            <input id="inputTitle" type="text" name="bayilik_title_ar"
-                                                placeholder="Bayilik Title Tag Ekle (AR)"
-                                                value="{{ $item->bayilik_title_ar }}" class="form-control">
-                                            @error('bayilik_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Blog Title Tag (AR)</label>
-                                            <input id="inputTitle" type="text" name="blog_title_ar"
-                                                placeholder="Blog Title Tag Ekle (AR)"
-                                                value="{{ $item->blog_title_ar }}" class="form-control">
-                                            @error('blog_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">Blog Detay Title Tag
-                                                (AR)</label>
-                                            <input id="inputTitle" type="text" name="blog_detay_title_ar"
-                                                placeholder="Blog Detay Title Tag Ekle (AR)"
-                                                value="{{ $item->blog_detay_title_ar }}" class="form-control">
-                                            @error('blog_detay_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">İnsan Kaynakları Title Tag
-                                                (AR)
-                                            </label>
-                                            <input id="inputTitle" type="text" name="insan_kaynaklari_title_ar"
-                                                placeholder="İnsan Kaynakları Title Tag Ekle (AR)"
-                                                value="{{ $item->insan_kaynaklari_title_ar }}" class="form-control">
-                                            @error('insan_kaynaklari_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputTitle" class="col-form-label">İletişim Title Tag
-                                                (AR)</label>
-                                            <input id="inputTitle" type="text" name="iletisim_title_ar"
-                                                placeholder="İletişim Title Tag Ekle (AR)"
-                                                value="{{ $item->iletisim_title_ar }}" class="form-control">
-                                            @error('iletisim_title')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            {{-- ? Title Tag Sonu --}}
-
-                            {{-- ! Description Tag --}}
-                            <h5 class="card-header bg-gradient-warning text-white ">Description Tag Ekle (AR)</h5>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ana Sayfa Description
-                                                Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text" name="anasayfa_description_ar"
-                                                placeholder="Ana Sayfa Description Tag Ekle (AR)"
-                                                value="{{ $item->anasayfa_description_ar }}" class="form-control">
-                                            @error('anasayfa_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Kurumsal Description
-                                                Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text" name="kurumsal_description_ar"
-                                                placeholder="Kurumsal Description Tag Ekle (AR)"
-                                                value="{{ $item->kurumsal_description_ar }}" class="form-control">
-                                            @error('kurumsal_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ürünler Description Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text" name="urunler_description_ar"
-                                                placeholder="Ürünler Description Tag Ekle (AR)"
-                                                value="{{ $item->urunler_description_ar }}" class="form-control">
-                                            @error('urunler_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Ürün Detay Description
-                                                Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text"
-                                                name="urun_detay_description_ar"
-                                                placeholder="Ürün Detay Description Tag Ekle (AR)"
-                                                value="{{ $item->urun_detay_description_ar }}" class="form-control">
-                                            @error('urun_detay_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Bayilik Description Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text" name="bayilik_description_ar"
-                                                placeholder="Bayilik Description Tag Ekle (AR)"
-                                                value="{{ $item->bayilik_description_ar }}" class="form-control">
-                                            @error('bayilik_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Blog Description Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text" name="blog_description_ar"
-                                                placeholder="Blog Description Tag Ekle (AR)"
-                                                value="{{ $item->blog_description_ar }}" class="form-control">
-                                            @error('blog_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">Blog Detay Description
-                                                Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text"
-                                                name="blog_detay_description_ar"
-                                                placeholder="Blog Detay Description Tag Ekle (AR)"
-                                                value="{{ $item->blog_detay_description_ar }}" class="form-control">
-                                            @error('blog_detay_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">İnsan Kaynakları
-                                                Description
-                                                Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text"
-                                                name="insan_kaynaklari_description_ar"
-                                                placeholder="İnsan Kaynakları Description Tag Ekle (AR)"
-                                                value="{{ $item->insan_kaynaklari_description_ar }}"
-                                                class="form-control">
-                                            @error('insan_kaynaklari_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputdescription" class="col-form-label">İletişim Description
-                                                Tag
-                                                (AR)</label>
-                                            <input id="inputdescription" type="text" name="iletisim_description_ar"
-                                                placeholder="İletişim Description Tag Ekle (AR)"
-                                                value="{{ $item->iletisim_description_ar }}" class="form-control">
-                                            @error('iletisim_description_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                            {{-- ! Description Tag Sonu --}}
-
-                            {{-- TODO Keywords Tag --}}
-                            <h5 class="card-header bg-gradient-danger text-white ">Keywords Tag Ekle (AR)</h5>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ana Sayfa Keywords Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text" name="anasayfa_keywords_ar"
-                                                placeholder="Ana Sayfa Keywords Tag Ekle (AR)"
-                                                value="{{ $item->anasayfa_keywords_ar }}" class="form-control">
-                                            @error('anasayfa_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Kurumsal Keywords Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text" name="kurumsal_keywords_ar"
-                                                placeholder="Kurumsal Keywords Tag Ekle (AR)"
-                                                value="{{ $item->kurumsal_keywords_ar }}" class="form-control">
-                                            @error('kurumsal_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ürünler Keywords Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text" name="urunler_keywords_ar"
-                                                placeholder="Ürünler Keywords Tag Ekle (AR)"
-                                                value="{{ $item->urunler_keywords_ar }}" class="form-control">
-                                            @error('urunler_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Ürün Detay Keywords Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text" name="urun_detay_keywords_ar"
-                                                placeholder="Ürün Detay Keywords Tag Ekle (AR)"
-                                                value="{{ $item->urun_detay_keywords_ar }}" class="form-control">
-                                            @error('urun_detay_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Bayilik Keywords Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text" name="bayilik_keywords_ar"
-                                                placeholder="Bayilik Keywords Tag Ekle (AR)"
-                                                value="{{ $item->bayilik_keywords_ar }}" class="form-control">
-                                            @error('bayilik_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Blog Keywords Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text" name="blog_keywords_ar"
-                                                placeholder="Blog Keywords Tag Ekle (AR)"
-                                                value="{{ $item->blog_keywords_ar }}" class="form-control">
-                                            @error('blog_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">Blog Detay Keywords Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text" name="blog_detay_keywords_ar"
-                                                placeholder="Blog Detay Keywords Tag Ekle (AR)"
-                                                value="{{ $item->blog_detay_keywords_ar }}" class="form-control">
-                                            @error('blog_detay_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">İnsan Kaynakları Keywords
-                                                Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text"
-                                                name="insan_kaynaklari_keywords_ar"
-                                                placeholder="İnsan Kaynakları Keywords Tag Ekle (AR)"
-                                                value="{{ $item->insan_kaynaklari_keywords_ar }}"
-                                                class="form-control">
-                                            @error('insan_kaynaklari_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="inputkeywords" class="col-form-label">İletişim Keywords Tag
-                                                (AR)</label>
-                                            <input id="inputkeywords" type="text" name="iletisim_keywords_ar"
-                                                placeholder="İletişim Keywords Tag Ekle (AR)"
-                                                value="{{ $item->iletisim_keywords_ar }}" class="form-control">
-                                            @error('iletisim_keywords_ar')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-12">
-                                        <div class="form-group mb-3">
-                                            <button type="reset" class="btn btn-warning">Sıfırla</button>
-                                            <button class="btn btn-success" type="submit">Gönder</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            {{-- TODO Keywords Tag Sonu --}}
-                    </form>
-                    @endforeach
-                </article>
-            </article>
-
-        </article>
+                    </div>
+                </div>
+            </div>
+        </form>
     </div>
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('backend/css/tab.css') }}">
+    <style>
+        .seo-form .sf-card {
+            border: 0;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(20, 30, 60, .07);
+            overflow: hidden;
+        }
+
+        .seo-form .sf-body {
+            padding: 24px;
+        }
+
+        .seo-form .sf-sticky {
+            position: sticky;
+            top: 90px;
+        }
+
+        .seo-form .sf-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: .85rem;
+            color: #4a5568;
+            margin-bottom: .35rem;
+        }
+
+        .seo-form .sf-hint {
+            font-weight: 500;
+            font-size: .72rem;
+            color: #9aa3b5;
+        }
+
+        .seo-form .form-control:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 .2rem rgba(78, 115, 223, .15);
+        }
+
+        /* Karakter sayacı */
+        .seo-form .sf-count {
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: #eef1f9;
+            color: #6b7280;
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .seo-form .sf-count.is-ok {
+            background: #e6f7ee;
+            color: #17a05d;
+        }
+
+        .seo-form .sf-count.is-over {
+            background: #fdecea;
+            color: #e74a3b;
+        }
+
+        /* Kayıt bilgisi */
+        .seo-form .sf-meta {
+            margin-bottom: 18px;
+            border: 1px solid #e8ebf3;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .seo-form .sf-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid #f0f2f8;
+            font-size: .88rem;
+        }
+
+        .seo-form .sf-meta-row:last-child {
+            border-bottom: 0;
+        }
+
+        .seo-form .sf-meta-key {
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .seo-form .sf-meta-val {
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        /* Arama sonucu önizlemesi */
+        .seo-form .sf-serp {
+            padding: 16px 18px;
+            border: 1px solid #e8ebf3;
+            border-radius: 12px;
+            background: #fff;
+            max-width: 640px;
+        }
+
+        .seo-form .sf-serp-url {
+            font-size: .78rem;
+            color: #4d5156;
+            margin-bottom: 4px;
+        }
+
+        .seo-form .sf-serp-title {
+            font-size: 1.15rem;
+            line-height: 1.3;
+            color: #1a0dab;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .seo-form .sf-serp-desc {
+            font-size: .88rem;
+            line-height: 1.5;
+            color: #4d5156;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .seo-form .sf-serp.is-placeholder .sf-serp-title,
+        .seo-form .sf-serp.is-placeholder .sf-serp-desc {
+            color: #b4bac8;
+        }
+    </style>
 @endpush
 
 @push('scripts')
-    <script src="{{ asset('backend/js/tab.js') }}"></script>
+    <script>
+        (function() {
+            var form = document.getElementById('seo-form');
+            var title = document.getElementById('title');
+            var desc = document.getElementById('description');
+
+            var serp = document.getElementById('sf-serp');
+            var prevTitle = document.getElementById('sf-prev-title');
+            var prevDesc = document.getElementById('sf-prev-desc');
+
+            function updateCounter(el) {
+                var counter = form.querySelector('.sf-count[data-for="' + el.id + '"]');
+                if (!counter) {
+                    return;
+                }
+                var max = parseInt(counter.dataset.max, 10);
+                var len = el.value.length;
+                counter.textContent = len + '/' + max;
+                counter.classList.toggle('is-over', len > max);
+                counter.classList.toggle('is-ok', len > 0 && len <= max);
+            }
+
+            function updatePreview() {
+                prevTitle.textContent = title.value.trim() || 'Title Tag burada görünecek';
+                prevDesc.textContent = desc.value.trim() || 'Description Tag burada görünecek.';
+                serp.classList.toggle('is-placeholder', !title.value.trim() && !desc.value.trim());
+            }
+
+            function refreshAll() {
+                updateCounter(title);
+                updateCounter(desc);
+                updatePreview();
+            }
+
+            [title, desc].forEach(function(el) {
+                el.addEventListener('input', function() {
+                    updateCounter(el);
+                    updatePreview();
+                });
+            });
+            form.addEventListener('reset', function() {
+                setTimeout(refreshAll, 0);
+            });
+
+            refreshAll();
+        })();
+    </script>
 @endpush

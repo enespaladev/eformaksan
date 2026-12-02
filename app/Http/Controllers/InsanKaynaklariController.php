@@ -1,460 +1,224 @@
 <?php
 
 namespace App\Http\Controllers;
-use Auth;
-use File;
-use Mail;
-use App;
-use Illuminate\Http\Request;
+
 use App\Mail\InsanKaynaklariMail;
 use App\Models\InsanKaynaklari;
 use App\Models\MailSetting;
 use App\Models\Seo;
+use App\Models\Seo_ar;
 use App\Models\Seo_en;
 use App\Models\Seo_ru;
-use App\Models\Seo_ar;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Mail;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class InsanKaynaklariController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Başvuruları en yeniden en eskiye doğru listeler.
      */
-    public function index(){
-
-        $ik = InsanKaynaklari::all();
-        return view ('backend.ik.index')->with('ik',$ik);
+    public function index()
+    {
+        $ik = InsanKaynaklari::latest()->get();
+        return view('backend.ik.index', compact('ik'));
     }
 
-      /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
+    /**
+     * Kariyer başvuru sayfasını gösterir.
      */
     public function create()
     {
-        $seo=Seo::orderBy('id', 'DESC')->get();
-        $seo_en=Seo_en::orderBy('id', 'DESC')->limit(1)->get();
-        $seo_ru=Seo_ru::orderBy('id', 'DESC')->get();
-        $seo_ar=Seo_ar::orderBy('id', 'DESC')->get();
-
-       return view('frontend.pages.ik')
-       ->with('seo', $seo)
-        ->with('seo_en', $seo_en)
-        ->with('seo_ru', $seo_ru)
-        ->with('seo_ar', $seo_ar);
+        $seo    = Seo::orderBy('id', 'DESC')->get();
+        return view('frontend.pages.ik', compact('seo'));
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * Yeni iş başvurusunu kaydeder.
      */
     public function store(Request $request)
     {
-        $requestData = $request->all();
-        
-        $mail_settings = MailSetting::first();
-        
-        unset($requestData['telefon2']);
-        
-        $s = "X";
-        $telefon = $requestData['telefon'];
-
-        $telefon = str_replace("/s+/","",$telefon);
-        $telefon = str_replace(" ","",$telefon);
-        $telefon = str_replace(" ","",$telefon);
-        $telefon = str_replace(" ","",$telefon);
-        $telefon = str_replace("/s/g","",$telefon);
-        $telefon = str_replace("/s+/g","",$telefon);		
-        $telefon = trim($telefon);
-
-        $arama_sonucu = strstr($telefon, $s);
-        
-        $ip = $request->getClientIp();
-        $data = \Location::get($ip);
-
-        $details = [
-            'name' => $request->ad_soyad,
-            'email'=> $request->e_posta,
-            'phone'=> $request->telefon,
-            'position'=> $request->pozisyon,
-            'education'=> $request->ogrenim,
-            'military'=> $request->askerlik,
-            'birthday'=> $request->dogum_tarihi,
-            'livecity'=> $request->yasadigi_yer,
-            'photo'=> $request->photo,
-            'msg' => $request->message,
-        ];
-
-        $path = public_path('uploads');
-        $attachment = $request->file('attachment');
-
-        $name = time().'.'.$attachment->getClientOriginalExtension();;
-
-        // create folder
-        if(!File::exists($path)) {
-            File::makeDirectory($path, $mode = 0777, true, true);
-        }
-        $attachment->move($path, $name);
-
-        $filename = $path.'/'.$name;
-        
-        if($details['name'] == null)
-        {
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen Ad Soyad Alanını Doldurunuz');
-                return back();
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Fill in the Name and Surname Field');
-                return back();
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, заполните поле Имя и фамилия');
-                return back();
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'يرجى ملء حقل الاسم واللقب');
-                return back();
-            }
-        }
-        elseif($details['email'] == null ){
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen E-Posta Alanını Doldurunuz');
-                return back();
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Fill In the E-Mail Field');
-                return back();
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, заполните поле электронной почты');
-                return back();
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'يرجى ملء حقل البريد الإلكتروني');
-                return back();
-            }
-        }
-        elseif($details['phone'] == null ){
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen Telefon Alanını Doldurunuz');
-                return back();
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Fill in the Phone Field');
-                return back();
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, заполните поле телефона');
-                return back();
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'يرجى ملء حقل الهاتف');
-                return back();
-            }
-        }
-        elseif(strlen($details['phone'] < 6 )){
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen Telefon Alanını Doldurunuz');
-                return back();
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Fill in the Phone Field');
-                return back();
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, заполните поле телефона');
-                return back();
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'يرجى ملء حقل الهاتف');
-                return back();
-            }
-        }
-        elseif($arama_sonucu == "X") {
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen Telefon Formatını Doğru Giriniz');
-                return back();
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Enter the Phone Format Correctly');
-                return back();
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, правильно введите формат телефона');
-                return back();
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'الرجاء إدخال تنسيق الهاتف بشكل صحيح');
-                return back();
-            }
-        }
-        else{
-            if($mail_settings->status == "active"){
-                Mail::to('it@eformaksan.com')->send(new InsanKaynaklariMail($details,$filename));
-                InsanKaynaklari::create($requestData);
-                
-                if(App::getLocale()=="tr"){
-                    Alert::success('Teşekkürler','Mesajınız ulaştı teşekkür ederiz.');
-                }
-                elseif(App::getLocale()=="en"){
-                    Alert::success('Thank You','Your message has been received Thank you.');
-                }
-                elseif(App::getLocale()=="ru"){
-                    Alert::success('Спасибо','Ваше сообщение было получено Спасибо.');
-                }
-                elseif(App::getLocale()=="ar"){
-                    Alert::success('شكرا','تم استلام رسالتك.');
-                }
-                return back();   
-            }
-            else{
-                if(App::getLocale()=="tr"){
-                    Alert::error('Hata', 'Lütfen Daha Sonra Tekrar Deneyiniz');
-                    return back();
-                }
-                elseif(App::getLocale()=="en"){
-                    Alert::error('Error', 'Please try again');
-                    return back();
-                }
-                elseif(App::getLocale()=="ru"){
-                    Alert::error('ошибка', 'Пожалуйста, добавьте свое сообщение');
-                    return back();
-                }
-                elseif(App::getLocale()=="ar"){
-                    Alert::error('خطأ', 'الرجاء إضافة رسالتك');
-                    return back();
-                }
-            }
-        }
-    }
-    
-     public function message(Request $request)
-    {
-        $requestData = $request->all();
-        
-        $mail_settings = MailSetting::first();
-        
-        $telefon = $requestData['telefon2'];
-
-        $telefon = str_replace("/s+/","",$telefon);
-        $telefon = str_replace(" ","",$telefon);
-        $telefon = str_replace(" ","",$telefon);
-        $telefon = str_replace(" ","",$telefon);
-        $telefon = str_replace("/s/g","",$telefon);
-        $telefon = str_replace("/s+/g","",$telefon);		
-        $telefon = trim($telefon);
-        
-        $ip = $request->getClientIp();
-        $data = \Location::get($ip);
-        
-        $photo = $request->attachment;
-
-        $details = [
-            'name' => $request->ad_soyad,
-            'email'=> $request->e_posta,
-            'phone'=> $request->telefon,
-            'position'=> $request->pozisyon,
-            'education'=> $request->ogrenim,
-            'military'=> $request->askerlik,
-            'birthday'=> $request->dogum_tarihi,
-            'livecity'=> $request->yasadigi_yer,
-            'photo'=> $photo,
-            'msg' => $request->message,
-        ];
-
-        
-        if($photo == null){
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen CV ekleyiniz');
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please add a cv');
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, добавьте резюме');
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'الرجاء إضافة السيرة الذاتية');
-            }
-            return back();
-        }
-        
-         elseif($details['name'] == null)
-        {
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen Ad Soyad Alanını Doldurunuz');
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Fill in the Name and Surname Field');
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, заполните поле Имя и фамилия');
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'يرجى ملء حقل الاسم واللقب');
-            }
-            return back();
-        }
-
-        elseif($details['email'] == null)
-        {
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen E-Posta Alanını Doldurunuz');
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Fill In the E-Mail Field');
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, заполните поле электронной почты');
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'يرجى ملء حقل البريد الإلكتروني');
-            }
-            return back();
-        }
-
-        elseif($details['phone'] == null)
-        {
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen Telefon Alanını Doldurunuz');
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Fill in the Phone Field');
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, заполните поле телефона');
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'يرجى ملء حقل الهاتف');
-            }
-            return back();
-        }
-
-        elseif(strstr($telefon, "X")) {
-            if(App::getLocale()=="tr"){
-                Alert::warning('Hata', 'Lütfen Telefon Alanını Doldurunuz');
-            }
-            elseif(App::getLocale()=="en"){
-                Alert::warning('Error', 'Please Fill in the Phone Field');
-            }
-            elseif(App::getLocale()=="ru"){
-                Alert::warning('ошибка', 'Пожалуйста, заполните поле телефона');
-            }
-            elseif(App::getLocale()=="ar"){
-                Alert::warning('خطأ', 'يرجى ملء حقل الهاتف');
-            }
-            return back();
-        }
-        else{
-            if($mail_settings->status == "active"){
-                $path = public_path('uploads');
-                $attachment = $request->file('attachment');
-                $name = time().'.'.$attachment->getClientOriginalExtension();;
-                if(!File::exists($path)) {
-                    File::makeDirectory($path, $mode = 0777, true, true);
-                }
-                $attachment->move($path, $name);
-                $filename = $path.'/'.$name;
-                
-                Mail::to('it@eformaksan.com')->send(new InsanKaynaklariMail($details,$filename));
-                InsanKaynaklari::create($requestData);
-                
-                if(App::getLocale()=="tr"){
-                    Alert::success('Teşekkürler','Mesajınız ulaştı teşekkür ederiz.');
-                }
-                elseif(App::getLocale()=="en"){
-                    Alert::success('Thank You','Your message has been received Thank you.');
-                }
-                elseif(App::getLocale()=="ru"){
-                    Alert::success('Спасибо','Ваше сообщение было получено Спасибо.');
-                }
-                elseif(App::getLocale()=="ar"){
-                    Alert::success('شكرا','تم استلام رسالتك.');
-                }
-                return back();   
-            }
-            else{
-                if(App::getLocale()=="tr"){
-                    Alert::warning('Hata', 'Lütfen Daha Sonra Tekrar Deneyiniz');
-                }
-                elseif(App::getLocale()=="en"){
-                    Alert::warning('Error', 'Please try again');
-                }
-                elseif(App::getLocale()=="ru"){
-                    Alert::warning('ошибка', 'Пожалуйста, добавьте свое сообщение');
-                }
-                elseif(App::getLocale()=="ar"){
-                    Alert::warning('خطأ', 'ير إضافة رسالتك');
-                }
-                return back();
-            }
-        }
-    }
-       
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Request $request,$id)
-    {
-        $insankaynaklari=InsanKaynaklari::find($id);
-        if($insankaynaklari){
-            $insankaynaklari->save();
-            return view('backend.ik.index')->with('insankaynaklari',$insankaynaklari);
-        }
-        else{
-            return back();
-        }
+        return $this->handleApplication($request, false);
     }
 
     /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * Alternatif başvuru formu (CV zorunlu & telefon2 kontrollü).
      */
-    public function edit($id)
+    public function message(Request $request)
     {
-        //
+        return $this->handleApplication($request, true);
     }
 
-     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+    /**
+     * store ve message metodlarının ortak başvuru işleme mantığı.
      */
-    public function update(Request $request, $id)
+    private function handleApplication(Request $request, bool $requireCv = false)
     {
-        //
-    }
+        $locale = App::getLocale();
+        $messages = $this->getLocaleMessages($locale);
 
-      /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        $insankaynaklari=InsanKaynaklari::find($id);
-        $status=$insankaynaklari->delete();
-        if($status){
-            request()->session()->flash('success','Başarıyla Silindi');
+        // 1. Zorunlu Alan ve Format Kontrolleri (Dosya yüklemeden ÖNCE yapılır)
+        if ($requireCv && !$request->hasFile('attachment')) {
+            Alert::warning($messages['error_title'], $messages['cv_required']);
+            return back()->withInput();
         }
-        else{
-            request()->session()->flash('error','Silinemedi! Lütfen tekrar deneyin');
+
+        if (blank($request->ad_soyad)) {
+            Alert::warning($messages['error_title'], $messages['name_required']);
+            return back()->withInput();
         }
+
+        if (blank($request->e_posta) || !filter_var($request->e_posta, FILTER_VALIDATE_EMAIL)) {
+            Alert::warning($messages['error_title'], $messages['email_required']);
+            return back()->withInput();
+        }
+
+        $rawPhone = $requireCv ? ($request->telefon2 ?? $request->telefon) : $request->telefon;
+        $cleanPhone = preg_replace('/\s+/u', '', (string) $rawPhone);
+
+        if (blank($cleanPhone) || mb_strlen($cleanPhone) < 6) {
+            Alert::warning($messages['error_title'], $messages['phone_required']);
+            return back()->withInput();
+        }
+
+        if (str_contains($cleanPhone, 'X')) {
+            Alert::warning($messages['error_title'], $messages['phone_format']);
+            return back()->withInput();
+        }
+
+        // 2. Mail Ayarı Kontrolü
+        $mailSettings = MailSetting::first();
+        if (!$mailSettings || $mailSettings->status !== 'active') {
+            Alert::error($messages['error_title'], $messages['system_error']);
+            return back()->withInput();
+        }
+
+        // 3. Dosya Yükleme ve Güvenlik Kontrolü
+        $fullFilePath = null;
+        $relativeFilePath = $request->photo;
+
+        if ($request->hasFile('attachment')) {
+            $request->validate([
+                'attachment' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120', // Maks 5MB
+            ]);
+
+            $uploadDir = public_path('uploads');
+            if (!File::exists($uploadDir)) {
+                File::makeDirectory($uploadDir, 0755, true, true);
+            }
+
+            $attachment = $request->file('attachment');
+            $fileName = time() . '_' . uniqid() . '.' . $attachment->getClientOriginalExtension();
+            $attachment->move($uploadDir, $fileName);
+
+            $fullFilePath = $uploadDir . '/' . $fileName;
+            // Blade'deki asset($item->photo) yapısıyla tam uyumlu göreceli yol:
+            $relativeFilePath = 'uploads/' . $fileName;
+        }
+
+        // 4. Mail Gönderimi ve Veritabanı Kaydı
+        $details = [
+            'name'      => $request->ad_soyad,
+            'email'     => $request->e_posta,
+            'phone'     => $request->telefon,
+            'position'  => $request->pozisyon,
+            'education' => $request->ogrenim,
+            'military'  => $request->askerlik,
+            'birthday'  => $request->dogum_tarihi,
+            'livecity'  => $request->yasadigi_yer,
+            'photo'     => $relativeFilePath,
+            'msg'       => $request->message,
+        ];
+
+        $requestData = $request->except(['telefon2', 'attachment']);
+        $requestData['photo'] = $relativeFilePath;
+
+        Mail::to('it@eformaksan.com')->send(new InsanKaynaklariMail($details, $fullFilePath));
+        InsanKaynaklari::create($requestData);
+
+        Alert::success($messages['success_title'], $messages['success_body']);
         return back();
     }
 
+    /**
+     * Başvuru kaydını siler (varsa sunucudaki CV dosyasını da temizler).
+     */
+    public function destroy($id)
+    {
+        $insankaynaklari = InsanKaynaklari::find($id);
+
+        if (!$insankaynaklari) {
+            request()->session()->flash('error', 'Kayıt bulunamadı!');
+            return back();
+        }
+
+        if ($insankaynaklari->photo && File::exists(public_path($insankaynaklari->photo))) {
+            File::delete(public_path($insankaynaklari->photo));
+        }
+
+        if ($insankaynaklari->delete()) {
+            request()->session()->flash('success', 'Başarıyla Silindi');
+        } else {
+            request()->session()->flash('error', 'Silinemedi! Lütfen tekrar deneyin');
+        }
+
+        return back();
+    }
+
+    /**
+     * Çok dilli uyarı mesajları sözlüğü.
+     */
+    private function getLocaleMessages(string $locale): array
+    {
+        $translations = [
+            'tr' => [
+                'error_title'    => 'Hata',
+                'cv_required'    => 'Lütfen CV ekleyiniz',
+                'name_required'  => 'Lütfen Ad Soyad Alanını Doldurunuz',
+                'email_required' => 'Lütfen Geçerli Bir E-Posta Alanını Doldurunuz',
+                'phone_required' => 'Lütfen Telefon Alanını Doldurunuz',
+                'phone_format'   => 'Lütfen Telefon Formatını Doğru Giriniz',
+                'system_error'   => 'Lütfen Daha Sonra Tekrar Deneyiniz',
+                'success_title'  => 'Teşekkürler',
+                'success_body'   => 'Mesajınız ulaştı teşekkür ederiz.',
+            ],
+            'en' => [
+                'error_title'    => 'Error',
+                'cv_required'    => 'Please add a CV',
+                'name_required'  => 'Please Fill in the Name and Surname Field',
+                'email_required' => 'Please Fill in a Valid E-Mail Field',
+                'phone_required' => 'Please Fill in the Phone Field',
+                'phone_format'   => 'Please Enter the Phone Format Correctly',
+                'system_error'   => 'Please try again later',
+                'success_title'  => 'Thank You',
+                'success_body'   => 'Your message has been received. Thank you.',
+            ],
+            'ru' => [
+                'error_title'    => 'Ошибка',
+                'cv_required'    => 'Пожалуйста, добавьте резюме',
+                'name_required'  => 'Пожалуйста, заполните поле Имя и фамилия',
+                'email_required' => 'Пожалуйста, заполните поле электронной почты',
+                'phone_required' => 'Пожалуйста, заполните поле телефона',
+                'phone_format'   => 'Пожалуйста, правильно введите формат телефона',
+                'system_error'   => 'Пожалуйста, повторите попытку позже',
+                'success_title'  => 'Спасибо',
+                'success_body'   => 'Ваше сообщение было получено. Спасибо.',
+            ],
+            'ar' => [
+                'error_title'    => 'خطأ',
+                'cv_required'    => 'الرجاء إضافة السيرة الذاتية',
+                'name_required'  => 'يرجى ملء حقل الاسم واللقب',
+                'email_required' => 'يرجى ملء حقل البريد الإلكتروني',
+                'phone_required' => 'يرجى ملء حقل الهاتف',
+                'phone_format'   => 'الرجاء إدخال تنسيق الهاتف بشكل صحيح',
+                'system_error'   => 'يرجى المحاولة مرة أخرى لاحقاً',
+                'success_title'  => 'شكراً',
+                'success_body'   => 'تم استلام رسالتك بنجاح.',
+            ],
+        ];
+
+        return $translations[$locale] ?? $translations['tr'];
+    }
 }

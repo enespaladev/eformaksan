@@ -8,9 +8,6 @@ use Response;
 use Redirect;
 use App\Models\MailSetting;
 use App\Models\Seo;
-use App\Models\Seo_en;
-use App\Models\Seo_ru;
-use App\Models\Seo_ar;
 use App\Mail\BayilikMail;
 use App\Models\Bayilik;
 use App\Models\{Country, State, City};
@@ -42,15 +39,8 @@ class BayilikController extends Controller
     public function create()
     {
         $seo=Seo::orderBy('id', 'DESC')->get();
-        $seo_en=Seo_en::orderBy('id', 'DESC')->limit(1)->get();
-        $seo_ru=Seo_ru::orderBy('id', 'DESC')->get();
-        $seo_ar=Seo_ar::orderBy('id', 'DESC')->get();
         $data['countries'] = Country::get(["name", "id"]);
-        return view('frontend.pages.bayilik', $data)
-        ->with('seo', $seo)
-        ->with('seo_en', $seo_en)
-        ->with('seo_ru', $seo_ru)
-        ->with('seo_ar', $seo_ar);
+        return view('frontend.pages.bayilik', $data)->with('seo', $seo);
     }
 
     public function fetchState(Request $request)
@@ -73,9 +63,9 @@ class BayilikController extends Controller
     public function store(Request $request)
     {
         $requestData = $request->all();
-        
+
         $mail_settings = MailSetting::first();
-        
+
         $telefon = $requestData['telefon2'];
 
         $telefon = str_replace("/s+/","",$telefon);
@@ -83,12 +73,12 @@ class BayilikController extends Controller
         $telefon = str_replace(" ","",$telefon);
         $telefon = str_replace(" ","",$telefon);
         $telefon = str_replace("/s/g","",$telefon);
-        $telefon = str_replace("/s+/g","",$telefon);		
-        $telefon = trim($telefon); 
+        $telefon = str_replace("/s+/g","",$telefon);
+        $telefon = trim($telefon);
 
         $ip = $request->ip();
         $data = \Location::get($ip);
-        
+
         $details = [
             'name' => $request->ad_soyad,
             'email'=> $request->e_posta,
@@ -98,7 +88,7 @@ class BayilikController extends Controller
             'ilce' => $request->ilce,
             'msg' => $request->message,
         ];
-        
+
         if($details['name']==null){
             if(App::getLocale()=="tr"){
                 return response()->json(['code' => 400,'title' => 'Hata', 'msg' => 'Lütfen Ad Soyad Alanını Doldurunuz']);
@@ -173,7 +163,7 @@ class BayilikController extends Controller
             if($mail_settings->status == "active"){
                 Mail::to('it@eformaksan.com')->send(new BayilikMail($details,$data));
                 Bayilik::create($requestData);
-                
+
                 if(App::getLocale()=="tr"){
                     return response()->json(['code' => 200, 'title' => 'Teşekkürler','msg' => 'Mesajınız ulaştı teşekkür ederiz.']);
                 }
@@ -187,7 +177,7 @@ class BayilikController extends Controller
                     return response()->json(['code' => 200, 'title' => 'شكرا','msg' => 'تم استلام رسالتك.']);
                 }
             }
-            
+
             else{
                 if(App::getLocale()=="tr"){
                     return response()->json(['code' => 400, 'title' => 'Hata', 'msg' => 'Lütfen Daha Sonra Tekrar Deneyiniz']);
@@ -223,7 +213,7 @@ class BayilikController extends Controller
         }
     }
 
-    
+
     /**
      * Show the form for editing the specified resource.
      *
@@ -265,5 +255,5 @@ class BayilikController extends Controller
         }
         return back();
     }
-       
+
 }
