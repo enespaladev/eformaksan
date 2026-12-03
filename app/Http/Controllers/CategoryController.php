@@ -41,12 +41,11 @@ class CategoryController extends Controller
             ->with($status ? 'success' : 'error', $status ? 'Kategori Başarıyla Eklendi' : 'Hata, Lütfen Tekrar Deneyin!');
     }
 
-    public function edit(string $locale, $id)
+    public function edit($id)
     {
         return view('backend.category.edit', [
             'category'    => Category::findOrFail($id),
             'parent_cats' => Category::where('is_parent', 1)->get(),
-            'locale'      => $locale,
         ]);
     }
 

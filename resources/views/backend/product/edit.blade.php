@@ -1,1040 +1,578 @@
 @extends('backend.layouts.master')
 
+@php
+  $existingProducts = DB::table('products')->pluck('summary', 'id');
+
+  $idRanges = [
+    'id1' => [1, 29],
+    'id2' => [30, 38],
+    'id3' => [40, 58],
+    'id4' => [60, 78],
+    'id5' => [80, 98],
+    'id6' => [100, 118],
+    'id7' => [120, 138],
+    'id8' => [140, 199],
+  ];
+
+  $energyTypes = [
+    'motorin'   => 'Motorin',
+    'elektrik'  => 'Elektrik',
+    'lpg'       => 'LPG',
+    'dogal-gaz' => 'Doğal Gaz',
+  ];
+
+  $selectedEnergies = old('enerji', $product->enerji ? explode(',', $product->enerji) : []);
+@endphp
+
 @section('main-content')
-
-    <div class="card">
-        <article class='tab-area'>
-
-            <div class="row">
-                <article class='tabs'>
-                    <div class="col-md-3">
-                        <a href="{{ url()->previous() }}">
-                            <button class="back-button">
-                                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"
-                                    class="h-4 w-4 stroke-zinc-500 transition group-hover:stroke-zinc-700 dark:stroke-zinc-500 dark:group-hover:stroke-zinc-400">
-                                    <path d="M7.25 11.25 3.75 8m0 0 3.5-3.25M3.75 8h8.5" stroke-width="1.5"
-                                        stroke-linecap="round" stroke-linejoin="round"></path>
-                                </svg>
-                            </button>
-                        </a>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab1' class='tab1 tablinks isActive'><i class="fi fi-tr"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab2' class='tab2 tablinks'><i class="fi fi-gb"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab3' class='tab3 tablinks'><i class="fi fi-ru"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab4' class='tab4 tablinks'><i class="fi fi-sa"></i></button>
-                    </div>
-                </article>
-            </div>
-
-            <form id="product-update" method="post" action="{{ route('product.update', $product->id) }}">
-                @csrf
-                @method('PATCH')
-
-                <!---------------------- TÜRKÇE ---------------------->
-                <article id='tab1-content' class='tab-content'>
-                    <article class='tab-text'>
-                        <h5 class="card-header">Ürünü Düzenle (TR)</h5>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Başlık <span
-                                                class="text-danger">*</span></label>
-                                        <input id="inputTitle" type="text" name="title" placeholder="Başlık Giriniz"
-                                            value="{{ $product->title }}" class="form-control">
-                                        @error('title')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="summary" class="col-form-label">Alt Başlık <span
-                                                class="text-danger">*</span></label>
-                                        <input id="summary" type="text" name="summary" placeholder="Alt Başlık Giriniz"
-                                            value="{{ $product->summary }}" class="form-control">
-                                        @error('summary')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="slug_code" class="col-form-label">Uzantı Kodu<span
-                                                class="text-danger">*</span></label>
-                                        <input id="slug_code" type="text" name="slug_code" placeholder="Uzantı Giriniz"
-                                            value="{{ $product->slug_code }}" class="form-control">
-                                        @error('slug_code')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    {{-- {{$categories}} --}}
-                                    <div class="form-group">
-                                        <label for="cat_id">Kategori <span class="text-danger">*</span></label>
-                                        <select name="cat_id" id="cat_id" class="form-control">
-                                            <option value="">--Kategori Seçiniz--</option>
-                                            @foreach ($categories as $key => $cat_data)
-                                                <option value='{{ $cat_data->id }}'
-                                                    {{ $product->cat_id == $cat_data->id ? 'selected' : '' }}>
-                                                    {{ $cat_data->title_tr }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="id">Sıra Numarası<span class="text-danger">*</span></label>
-
-                                        <select name="id1" id="id1" class="form-control d-none ">
-                                            <option value="{{ $product->id }}">{{ $product->id }}</option>
-                                            @for ($i = 1; $i < 30; $i++)
-                                                @php
-                                                    $urun_id = DB::table('products')->where('id', $i)->get();
-                                                @endphp
-
-                                                @foreach ($urun_id as $urun)
-                                                    @if ($urun->id == $i)
-                                                        <option disabled value="{{ $i }}">{{ $i }} -
-                                                            {{ $urun->summary }}</option>
-                                                    @endif
-                                                @endforeach
-                                                <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                        </select>
-
-                                        <select name="id2" id="id2" class="form-control d-none">
-                                            <option value="{{ $product->id }}">{{ $product->id }}</option>
-                                            @for ($i = 30; $i < 39; $i++)
-                                                @php
-                                                    $urun_id = DB::table('products')->where('id', $i)->get();
-                                                @endphp
-
-                                                @foreach ($urun_id as $urun)
-                                                    @if ($urun->id == $i)
-                                                        <option disabled value="{{ $i }}">{{ $i }} -
-                                                            {{ $urun->summary }}</option>
-                                                    @endif
-                                                @endforeach
-                                                <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                        </select>
-
-                                        <select name="id3" id="id3" class="form-control d-none">
-                                            <option value="{{ $product->id }}">{{ $product->id }}</option>
-                                            @for ($i = 40; $i < 59; $i++)
-                                                @php
-                                                    $urun_id = DB::table('products')->where('id', $i)->get();
-                                                @endphp
-
-                                                @foreach ($urun_id as $urun)
-                                                    @if ($urun->id == $i)
-                                                        <option disabled value="{{ $i }}">{{ $i }}
-                                                            - {{ $urun->summary }}</option>
-                                                    @endif
-                                                @endforeach
-                                                <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                        </select>
-
-                                        <select name="id4" id="id4" class="form-control d-none">
-                                            <option value="{{ $product->id }}">{{ $product->id }}</option>
-                                            @for ($i = 60; $i < 79; $i++)
-                                                @php
-                                                    $urun_id = DB::table('products')->where('id', $i)->get();
-                                                @endphp
-
-                                                @foreach ($urun_id as $urun)
-                                                    @if ($urun->id == $i)
-                                                        <option disabled value="{{ $i }}">{{ $i }}
-                                                            - {{ $urun->summary }}</option>
-                                                    @endif
-                                                @endforeach
-                                                <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                        </select>
-
-                                        <select name="id5" id="id5" class="form-control d-none">
-                                            <option value="{{ $product->id }}">{{ $product->id }}</option>
-                                            @for ($i = 80; $i < 99; $i++)
-                                                @php
-                                                    $urun_id = DB::table('products')->where('id', $i)->get();
-                                                @endphp
-
-                                                @foreach ($urun_id as $urun)
-                                                    @if ($urun->id == $i)
-                                                        <option disabled value="{{ $i }}">{{ $i }}
-                                                            - {{ $urun->summary }}</option>
-                                                    @endif
-                                                @endforeach
-                                                <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                        </select>
-
-                                        <select name="id6" id="id6" class="form-control d-none">
-                                            <option value="{{ $product->id }}">{{ $product->id }}</option>
-                                            @for ($i = 100; $i < 119; $i++)
-                                                @php
-                                                    $urun_id = DB::table('products')->where('id', $i)->get();
-                                                @endphp
-
-                                                @foreach ($urun_id as $urun)
-                                                    @if ($urun->id == $i)
-                                                        <option disabled value="{{ $i }}">{{ $i }}
-                                                            - {{ $urun->summary }}</option>
-                                                    @endif
-                                                @endforeach
-                                                <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                        </select>
-
-                                        <select name="id7" id="id7" class="form-control d-none">
-                                            <option value="{{ $product->id }}">{{ $product->id }}</option>
-                                            @for ($i = 120; $i < 139; $i++)
-                                                @php
-                                                    $urun_id = DB::table('products')->where('id', $i)->get();
-                                                @endphp
-
-                                                @foreach ($urun_id as $urun)
-                                                    @if ($urun->id == $i)
-                                                        <option disabled value="{{ $i }}">{{ $i }}
-                                                            - {{ $urun->summary }}</option>
-                                                    @endif
-                                                @endforeach
-                                                <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                        </select>
-
-                                        <select name="id8" id="id8" class="form-control d-none">
-                                            <option value="{{ $product->id }}">{{ $product->id }}</option>
-                                            @for ($i = 140; $i < 200; $i++)
-                                                @php
-                                                    $urun_id = DB::table('products')->where('id', $i)->get();
-                                                @endphp
-
-                                                @foreach ($urun_id as $urun)
-                                                    @if ($urun->id == $i)
-                                                        <option disabled value="{{ $i }}">{{ $i }}
-                                                            - {{ $urun->summary }}</option>
-                                                    @endif
-                                                @endforeach
-                                                <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="description" class="col-form-label">Açıklama</label>
-                                        <textarea class="form-control" id="description" name="description">{{ $product->description }}</textarea>
-                                        @error('description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="video_link" class="col-form-label">Youtube Video Linki</label>
-                                        <textarea class="form-control" id="video_link" name="video_link">{{ $product->video_link }}</textarea>
-                                        @error('video_link')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-                                
-                                <div class="col-md-12">            
-                                    <div class="form-group">
-                                      <label for="elektrik_bilesenleri">Elektrik Bileşenleri</label>
-                                      <input id="elektrik_bilesenleri" type="text" name="elektrik_bilesenleri" placeholder="Elektrik Bileşenleri Giriniz" value="{{$product->elektrik_bilesenleri}}" class="form-control"> 
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">            
-                                    <div class="form-group">
-                                        <label for="enerji">Enerji Özellikleri</label>
-                                        <select name="enerji[]" class="form-control selectpicker" id="enerji" multiple data-live-search="true">
-                                            <option value="">--Enerji Özellikleri Seçiniz--</option>
-                                            @php 
-                                                $data = isset($item) ? explode(',', $item->enerji) : [];
-                                            @endphp
-                                            <option value="motorin" @if(in_array("motorin", $data)) selected @endif>Motorin</option>
-                                            <option value="elektrik" @if(in_array("elektrik", $data)) selected @endif>Elektrik</option>
-                                            <option value="lpg" @if(in_array("lpg", $data)) selected @endif>LPG</option>
-                                            <option value="dogal-gaz" @if(in_array("dogal-gaz", $data)) selected @endif>Doğal Gaz</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <!--Motorin-->
-                                <div class="col-md-4 d-none" id="motorin-min">
-                                    <div class="form-group">
-                                        <label for="motorin-min">Motorin Minimum Tüketim </label>
-                                        <input id="motorin_min" type="text" name="motorin_min" min="0"
-                                            placeholder="Motorin Minimum Tüketim Değerini Giriniz"
-                                            value="{{ $product->motorin_min }}" class="form-control">
-                                        @error('motorin_min')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 d-none" id="motorin-max">
-                                    <div class="form-group">
-                                        <label for="motorin-max">Motorin Maximum Tüketim </label>
-                                        <input id="motorin_max" type="text" name="motorin_max" min="0"
-                                            placeholder="Motorin Maximum Tüketim Değerini Giriniz"
-                                            value="{{ $product->motorin_max }}" class="form-control">
-                                        @error('motorin_max')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 d-none" id="motorin-ort">
-                                    <div class="form-group">
-                                        <label for="motorin-ort">Motorin Ortalama Tüketim </label>
-                                        <input id="motorin_ort" type="text" name="motorin_ort" min="0"
-                                            placeholder="Motorin Ortalama Tüketim Değerini Giriniz"
-                                            value="{{ $product->motorin_ort }}" class="form-control">
-                                        @error('motorin_ort')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!--Elektrik-->
-                                <div class="col-md-4 d-none" id="elektrik-min">
-                                    <div class="form-group">
-                                        <label for="elektrik-min">Elektrik Minimum Tüketim </label>
-                                        <input id="elektrik_min" type="text" name="elektrik_min" min="0"
-                                            placeholder="Elektrik Minimum Tüketim Değerini Giriniz"
-                                            value="{{ $product->elektrik_min }}" class="form-control">
-                                        @error('elektrik_min')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 d-none" id="elektrik-max">
-                                    <div class="form-group">
-                                        <label for="elektrik-max">Elektrik Maximum Tüketim </label>
-                                        <input id="elektrik_max" type="text" name="elektrik_max" min="0"
-                                            placeholder="Elektrik Maximum Tüketim Değerini Giriniz"
-                                            value="{{ $product->elektrik_max }}" class="form-control">
-                                        @error('elektrik_max')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 d-none" id="elektrik-ort">
-                                    <div class="form-group">
-                                        <label for="elektrik-ort">Elektrik Ortalama Tüketim </label>
-                                        <input id="elektrik_ort" type="text" name="elektrik_ort" min="0"
-                                            placeholder="Elektrik Ortalama Tüketim Değerini Giriniz"
-                                            value="{{ $product->elektrik_ort }}" class="form-control">
-                                        @error('elektrik_ort')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!--LPG-->
-                                <div class="col-md-4 d-none" id="lpg-min">
-                                    <div class="form-group">
-                                        <label for="lpg-min">lpg Minimum Tüketim </label>
-                                        <input id="lpg_min" type="text" name="lpg_min" min="0"
-                                            placeholder="lpg Minimum Tüketim Değerini Giriniz"
-                                            value="{{ $product->lpg_min }}" class="form-control">
-                                        @error('lpg_min')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 d-none" id="lpg-max">
-                                    <div class="form-group">
-                                        <label for="lpg-max">lpg Maximum Tüketim </label>
-                                        <input id="lpg_max" type="text" name="lpg_max" min="0"
-                                            placeholder="lpg Maximum Tüketim Değerini Giriniz"
-                                            value="{{ $product->lpg_max }}" class="form-control">
-                                        @error('lpg-max')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 d-none" id="lpg-ort">
-                                    <div class="form-group">
-                                        <label for="lpg-ort">lpg Ortalama Tüketim </label>
-                                        <input id="lpg_ort" type="text" name="lpg_ort" min="0"
-                                            placeholder="lpg Ortalama Tüketim Değerini Giriniz"
-                                            value="{{ $product->lpg_ort }}" class="form-control">
-                                        @error('lpg_ort')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!--Doğal Gaz-->
-                                <div class="col-md-4 d-none" id="dogal-gaz-min">
-                                    <div class="form-group">
-                                        <label for="dogal-gaz-min">Doğal Gaz Minimum Tüketim </label>
-                                        <input id="dogal_gaz_min" type="text" name="dogal_gaz_min" min="0"
-                                            placeholder="Doğal Gaz Minimum Tüketim Değerini Giriniz"
-                                            value="{{ $product->dogal_gaz_min }}" class="form-control">
-                                        @error('dogal_gaz_min')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 d-none" id="dogal-gaz-max">
-                                    <div class="form-group">
-                                        <label for="dogal-gaz-max">Doğal Gaz Maximum Tüketim </label>
-                                        <input id="dogal_gaz_max" type="text" name="dogal_gaz_max" min="0"
-                                            placeholder="Doğal Gaz Maximum Tüketim Değerini Giriniz"
-                                            value="{{ $product->dogal_gaz_max }}" class="form-control">
-                                        @error('dogal_gaz_max')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 d-none" id="dogal-gaz-ort">
-                                    <div class="form-group">
-                                        <label for="dogal-gaz-ort">Doğal Gaz Ortalama Tüketim </label>
-                                        <input id="dogal_gaz_ort" type="text" name="dogal_gaz_ort" min="0"
-                                            placeholder="Doğal Gaz Ortalama Tüketim Değerini Giriniz"
-                                            value="{{ $product->dogal_gaz_ort }}" class="form-control">
-                                        @error('dogal_gaz_ort')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!--Boyutlar -->
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="uzunluk">Uzunluk <span class="text-danger">*</span></label>
-                                        <input id="uzunluk" type="text" name="length" min="0"
-                                            placeholder="Uzunluk Giriniz" value="{{ $product->length }}"
-                                            class="form-control">
-                                        @error('uzunluk')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="genislik">Genişlik <span class="text-danger">*</span></label>
-                                        <input id="genislik" type="text" name="width" min="0"
-                                            placeholder="Genişlik Giriniz" value="{{ $product->width }}"
-                                            class="form-control">
-                                        @error('genislik')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="yukseklik">Yükseklik <span class="text-danger">*</span></label>
-                                        <input id="yukseklik" type="text" name="height" min="0"
-                                            placeholder="Yükseklik Giriniz" value="{{ $product->height }}"
-                                            class="form-control">
-                                        @error('yukseklik')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="agirlik">Ağırlık <span class="text-danger">*</span></label>
-                                        <input id="agirlik" type="text" name="weight" min="0"
-                                            placeholder="Ağırlık Giriniz" value="{{ $product->weight }}"
-                                            class="form-control">
-                                        @error('yukseklik')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                @include('backend.product.urun_tipi')
-
-                                <!------------------------------------------------------------------------------------------>
-
-                                <div class="col-6">
-                                    <div class="form-group">
-                                        <label for="inputPhoto" class="col-form-label">Fotoğraflar<span
-                                                class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-btn">
-                                                <a id="lfm" data-input="thumbnail" data-preview="holder"
-                                                    class="btn btn-primary">
-                                                    <i class="fa fa-picture-o"></i>Seç
-                                                </a>
-                                            </span>
-                                            <input id="thumbnail" class="form-control" type="text" name="photo"
-                                                value="{{ $product->photo }}">
-                                        </div>
-                                        <div id="holder" style="margin-top:15px;max-height:100px;"></div>
-                                    </div>
-                                </div>
-
-                                <div class="col-6">
-                                    <div class="form-group">
-                                        <label for="inputModel" class="col-form-label">3D Model Link<span
-                                                class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-btn">
-                                                <a id="lfm2" data-input="model_link" data-preview="holder"
-                                                    class="btn btn-primary">
-                                                    <i class="fa fa-picture-o"></i>Seç
-                                                </a>
-                                            </span>
-                                            <input id="model_link" class="form-control" type="text" name="model_link"
-                                                value="{{ $product->model_link }}">
-                                        </div>
-                                        <div id="holder" style="margin-top:15px;max-height:100px;"></div>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 mb-3">
-                                    <label for="seo_title_tr" class="col-form-label">SEO Title(TR)</label>
-                                    <input type="text" value="{{$product->seo_title_tr}}" name="seo_title_tr" id="seo_title_tr" class="form-control">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="seo_keywords_tr" class="col-form-label">SEO Anahtar Kelimeler(TR)</label>
-                                        <textarea rows="4" cols="50" class="form-control" id="seo_keywords_tr" name="seo_keywords_tr">{{ $product->seo_keywords_tr }}</textarea>
-                                        @error('seo_keywords_tr')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="short_description" class="col-form-label">SEO Description(TR)</label>
-                                        <textarea rows="4" cols="50" class="form-control" id="short_description" name="short_description">{{ $product->short_description }}</textarea>
-                                        @error('short_description')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="status" class="col-form-label">Durum <span
-                                                class="text-danger">*</span></label>
-                                        <select name="status" class="form-control">
-                                            <option value="active">Aktif</option>
-                                            <option value="inactive">Pasif</option>
-                                        </select>
-                                        @error('status')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group mb-3">
-                                        <button type="reset" class="btn btn-warning">Sıfırla</button>
-                                        <button id="btn-submit" class="btn btn-success" type="submit">Gönder</button>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </article>
-                </article>
-
-                <!---------------------- İNGİLİZCE ---------------------->
-                <article id='tab2-content' class='tab-content hidden'>
-                    <article class='tab-text'>
-                        <h5 class="card-header">Ürünü Düzenle (EN)</h5>
-                        <div class="card-body">
-                            <div class="row">
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Başlık (EN) <span
-                                                class="text-danger">*</span></label>
-                                        <input id="inputTitle" type="text" name="title_en"
-                                            placeholder="Başlık Giriniz (EN)" value="{{ $product->title_en }}"
-                                            class="form-control">
-                                        @error('title_en')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="summary" class="col-form-label">Alt Başlık (EN) <span
-                                                class="text-danger">*</span></label>
-                                        <input id="summary" type="text" name="summary_en"
-                                            placeholder="Alt Başlık Giriniz (EN)" value="{{ $product->summary_en }}"
-                                            class="form-control">
-                                        <!--<textarea class="form-control" id="summary" name="summary">{{ old('summary') }}</textarea>-->
-                                        @error('summary_en')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="description" class="col-form-label">Açıklama (EN)</label>
-                                        <textarea class="form-control" id="description" name="description_en">{{ $product->description_en }}</textarea>
-                                        @error('description_en')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-12 mb-3">
-                                    <label for="seo_title_en" class="col-form-label">SEO Title(EN)</label>
-                                    <input type="text" value="{{$product->seo_title_en}}" name="seo_title_en" id="seo_title_en" class="form-control">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="seo_keywords_en" class="col-form-label">SEO Anahtar
-                                            Kelimeler(EN)</label>
-                                        <textarea class="form-control" rows="4" cols="50" id="seo_keywords_en" name="seo_keywords_en">{{ $product->seo_keywords_en }}</textarea>
-                                        @error('seo_keywords_en')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="short_description_en" class="col-form-label">SEO
-                                            Description(EN)</label>
-                                        <textarea class="form-control" rows="4" cols="50" id="short_description_en" name="short_description_en">{{ $product->short_description_en }}</textarea>
-                                        @error('short_description_en')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="photo_en" class="col-form-label">Fotoğraflar (EN)<span
-                                                class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-btn">
-                                                <a id="lfm_en" data-input="thumbnail_en" data-preview="holder"
-                                                    class="btn btn-primary">
-                                                    <i class="fa fa-picture-o"></i>Seç
-                                                </a>
-                                            </span>
-                                            <input id="thumbnail_en" class="form-control" type="text" name="photo_en"
-                                                value="{{ $product->photo_en }}">
-                                        </div>
-
-                                        <div id="holder" style="margin-top:15px;max-height:100px;"></div>
-                                        @error('photo_en')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </article>
-                </article>
-
-                <!---------------------- Rusça ---------------------->
-                <article id='tab3-content' class='tab-content hidden'>
-                    <article class='tab-text'>
-                        <h5 class="card-header">Ürünü Düzenle (RU)</h5>
-                        <div class="card-body">
-                            <div class="row">
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Başlık (RU) <span
-                                                class="text-danger">*</span></label>
-                                        <input id="inputTitle" type="text" name="title_ru"
-                                            placeholder="Başlık Giriniz (RU)" value="{{ $product->title_ru }}"
-                                            class="form-control">
-                                        @error('title_ru')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="summary" class="col-form-label">Alt Başlık (RU) <span
-                                                class="text-danger">*</span></label>
-                                        <input id="summary" type="text" name="summary_ru"
-                                            placeholder="Alt Başlık Giriniz (RU)" value="{{ $product->summary_ru }}"
-                                            class="form-control">
-                                        <!--<textarea class="form-control" id="summary" name="summary">{{ old('summary') }}</textarea>-->
-                                        @error('summary_ru')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="description" class="col-form-label">Açıklama (RU)</label>
-                                        <textarea class="form-control" id="description_ru" name="description_ru">{{ $product->description_ru }}</textarea>
-                                        @error('description_ru')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-12 mb-3">
-                                    <label for="seo_title_ru" class="col-form-label">SEO Title(RU)</label>
-                                    <input type="text" value="{{$product->seo_title_ru}}" name="seo_title_ru" id="seo_title_ru" class="form-control">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="seo_keywords_ru" class="col-form-label">SEO Anahtar
-                                            Kelimeler(RU)</label>
-                                        <textarea class="form-control" rows="4" cols="50" id="seo_keywords_ru" name="seo_keywords_ru">{{ $product->seo_keywords_ru }}</textarea>
-                                        @error('seo_keywords_ru')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="short_description_ru" class="col-form-label">SEO
-                                            Description(RU)</label>
-                                        <textarea class="form-control" rows="4" cols="50" id="short_description_ru" name="short_description_ru">{{ $product->short_description_ru }}</textarea>
-                                        @error('short_description_ru')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="photo_ru" class="col-form-label">Fotoğraflar (RU)<span
-                                                class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-btn">
-                                                <a id="lfm_ru" data-input="thumbnail_ru" data-preview="holder"
-                                                    class="btn btn-primary">
-                                                    <i class="fa fa-picture-o"></i>Seç
-                                                </a>
-                                            </span>
-                                            <input id="thumbnail_ru" class="form-control" type="text" name="photo_ru"
-                                                value="{{ $product->photo_ru }}">
-                                        </div>
-
-                                        <div id="holder" style="margin-top:15px;max-height:100px;"></div>
-                                        @error('photo_ru')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </article>
-                </article>
-
-                <!---------------------- Arapça ---------------------->
-                <article id='tab4-content' class='tab-content hidden'>
-                    <article class='tab-text'>
-                        <h5 class="card-header">Ürünü Düzenle (AR)</h5>
-                        <div class="card-body">
-                            <div class="row">
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="inputTitle" class="col-form-label">Başlık (AR) <span
-                                                class="text-danger">*</span></label>
-                                        <input id="inputTitle" type="text" name="title_ar"
-                                            placeholder="Başlık Giriniz (AR)" value="{{ $product->title_ar }}"
-                                            class="form-control">
-                                        @error('title_ar')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="summary" class="col-form-label">Alt Başlık (AR) <span
-                                                class="text-danger">*</span></label>
-                                        <input id="summary" type="text" name="summary_ar"
-                                            placeholder="Alt Başlık Giriniz (AR)" value="{{ $product->summary_ar }}"
-                                            class="form-control">
-                                        <!--<textarea class="form-control" id="summary" name="summary">{{ old('summary') }}</textarea>-->
-                                        @error('summary_ar')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="description_ar" class="col-form-label">Açıklama (AR)</label>
-                                        <textarea class="form-control" id="description_ar" name="description_ar">{{ $product->description_ar }}</textarea>
-                                        @error('description_ar')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-12 mb-3">
-                                    <label for="seo_title_ar" class="col-form-label">SEO Title(AR)</label>
-                                    <input type="text" value="seo_title_ar" name="seo_title_ar" id="seo_title_ar" class="form-control">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="seo_keywords_ar" class="col-form-label">SEO Anahtar
-                                            Kelimeler(AR)</label>
-                                        <textarea class="form-control" id="seo_keywords_ar" name="seo_keywords_ar">{{ $product->seo_keywords_ar }}</textarea>
-                                        @error('seo_keywords_ar')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="short_description_ar" class="col-form-label">SEO
-                                            Description(AR)</label>
-                                        <textarea class="form-control" id="short_description_ar" name="short_description_ar">{{ $product->short_description_ar }}</textarea>
-                                        @error('short_description_ar')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label for="photo_ar" class="col-form-label">Fotoğraflar (AR)<span
-                                                class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-btn">
-                                                <a id="lfm_ar" data-input="thumbnail_ar" data-preview="holder"
-                                                    class="btn btn-primary">
-                                                    <i class="fa fa-picture-o"></i>Seç
-                                                </a>
-                                            </span>
-                                            <input id="thumbnail_ar" class="form-control" type="text" name="photo_ar"
-                                                value="{{ $product->photo_ar }}">
-                                        </div>
-
-                                        <div id="holder" style="margin-top:15px;max-height:100px;"></div>
-                                        @error('photo_ar')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </article>
-                </article>
-            </form>
-        </article>
+<div class="product-form">
+
+  @include('backend.layouts.notification')
+
+  <div class="card pf-card mb-4">
+    {{-- Üst Başlık --}}
+    <div class="pf-header">
+      <div class="d-flex align-items-center flex-wrap" style="gap: 12px;">
+        <a href="{{ route('product.index') }}" class="pf-back-btn" title="Ürün listesine dön">
+          <i class="fas fa-arrow-left mr-1"></i> Geri
+        </a>
+        <div>
+          <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+            <h5 class="mb-0 font-weight-bold text-dark">Ürünü Düzenle</h5>
+            <span class="pf-id-pill">#{{ $product->id }}</span>
+          </div>
+          <small class="text-muted">{{ $product->title }}</small>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center" style="gap: 8px;">
+        <button type="reset" form="product-update" class="btn btn-light pf-reset-btn">
+          <i class="fas fa-undo mr-1"></i> Sıfırla
+        </button>
+        <button id="btn-submit" type="submit" form="product-update" class="btn btn-success pf-save-btn">
+          <i class="fas fa-save mr-1"></i> Değişiklikleri Kaydet
+        </button>
+      </div>
     </div>
 
+    {{-- Dil Sekmeleri --}}
+    <div class="pf-tabs tabs" role="tablist">
+      <button type="button" id="tab1" class="pf-tab tab1 tablinks isActive">
+        <span class="fi fi-tr"></span>
+        <span>Türkçe</span>
+      </button>
+      <button type="button" id="tab2" class="pf-tab tab2 tablinks">
+        <span class="fi fi-gb"></span>
+        <span>English</span>
+      </button>
+      <button type="button" id="tab3" class="pf-tab tab3 tablinks">
+        <span class="fi fi-ru"></span>
+        <span>Русский</span>
+      </button>
+      <button type="button" id="tab4" class="pf-tab tab4 tablinks">
+        <span class="fi fi-sa"></span>
+        <span>العربية</span>
+      </button>
+    </div>
+
+    <div class="card-body">
+      <form id="product-update" method="post" action="{{ route('product.update', $product->id) }}">
+        @csrf
+        @method('PATCH')
+
+        {{-- ==================== TÜRKÇE ==================== --}}
+        <div id="tab1-content" class="tab-content">
+          {{-- Temel Bilgiler --}}
+          <div class="pf-section mb-4">
+            <div class="pf-section-title">
+              <i class="fas fa-info-circle text-primary mr-1"></i> Temel Ürün Bilgileri (TR)
+            </div>
+            <div class="row">
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="inputTitle" class="pf-label">Başlık <span class="text-danger">*</span></label>
+                  <input id="inputTitle" type="text" name="title" placeholder="Başlık Giriniz"
+                         value="{{ old('title', $product->title) }}" class="form-control pf-input">
+                  @error('title') <span class="text-danger small">{{ $message }}</span> @enderror
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="summary" class="pf-label">Alt Başlık <span class="text-danger">*</span></label>
+                  <input id="summary" type="text" name="summary" placeholder="Alt Başlık Giriniz"
+                         value="{{ old('summary', $product->summary) }}" class="form-control pf-input">
+                  @error('summary') <span class="text-danger small">{{ $message }}</span> @enderror
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="slug_code" class="pf-label">Uzantı Kodu <span class="text-danger">*</span></label>
+                  <input id="slug_code" type="text" name="slug_code" placeholder="Uzantı Giriniz"
+                         value="{{ old('slug_code', $product->slug_code) }}" class="form-control pf-input">
+                  @error('slug_code') <span class="text-danger small">{{ $message }}</span> @enderror
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="cat_id" class="pf-label">Kategori <span class="text-danger">*</span></label>
+                  <select name="cat_id" id="cat_id" class="form-control pf-input">
+                    <option value="">-- Kategori Seçiniz --</option>
+                    @foreach($categories as $cat_data)
+                      <option value="{{ $cat_data->id }}" {{ $product->cat_id == $cat_data->id ? 'selected' : '' }}>
+                        {{ $cat_data->title_tr }}
+                      </option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="pf-label">Sıra Numarası <span class="text-danger">*</span></label>
+                  @foreach($idRanges as $selectId => [$start, $end])
+                    <select name="{{ $selectId }}" id="{{ $selectId }}" class="form-control pf-input d-none">
+                      <option value="{{ $product->id }}">{{ $product->id }} (Mevcut)</option>
+                      @for($i = $start; $i <= $end; $i++)
+                        @if($existingProducts->has($i) && $i != $product->id)
+                          <option disabled value="{{ $i }}">{{ $i }} - {{ $existingProducts[$i] }} (Dolu)</option>
+                        @else
+                          <option value="{{ $i }}" {{ $product->id == $i ? 'selected' : '' }}>{{ $i }}</option>
+                        @endif
+                      @endfor
+                    </select>
+                  @endforeach
+                </div>
+              </div>
+
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label for="description" class="pf-label">Açıklama</label>
+                  <textarea class="form-control pf-input" id="description" name="description" rows="4">{{ old('description', $product->description) }}</textarea>
+                  @error('description') <span class="text-danger small">{{ $message }}</span> @enderror
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group mb-md-0">
+                  <label for="video_link" class="pf-label">YouTube Video Linki</label>
+                  <textarea class="form-control pf-input" id="video_link" name="video_link" rows="2">{{ old('video_link', $product->video_link) }}</textarea>
+                  @error('video_link') <span class="text-danger small">{{ $message }}</span> @enderror
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group mb-0">
+                  <label for="elektrik_bilesenleri" class="pf-label">Elektrik Bileşenleri</label>
+                  <input id="elektrik_bilesenleri" type="text" name="elektrik_bilesenleri"
+                         placeholder="Elektrik Bileşenleri Giriniz"
+                         value="{{ old('elektrik_bilesenleri', $product->elektrik_bilesenleri) }}"
+                         class="form-control pf-input">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {{-- Enerji Özellikleri --}}
+          <div class="pf-section mb-4">
+            <div class="pf-section-title">
+              <i class="fas fa-bolt text-warning mr-1"></i> Enerji Özellikleri ve Tüketim Değerleri
+            </div>
+            <div class="row">
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label for="enerji" class="pf-label">Enerji Kaynakları</label>
+                  <select name="enerji[]" class="form-control selectpicker" id="enerji"
+                          multiple data-live-search="true" title="-- Enerji Özellikleri Seçiniz --">
+                    @foreach($energyTypes as $eKey => $eLabel)
+                      <option value="{{ $eKey }}" {{ in_array($eKey, $selectedEnergies) ? 'selected' : '' }}>
+                        {{ $eLabel }}
+                      </option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+
+              @foreach($energyTypes as $eKey => $eLabel)
+                @php
+                  $dbPrefix = str_replace('-', '_', $eKey);
+                  $isEnergyActive = in_array($eKey, $selectedEnergies)
+                      || filled($product->{$dbPrefix . '_min'})
+                      || filled($product->{$dbPrefix . '_max'})
+                      || filled($product->{$dbPrefix . '_ort'});
+                @endphp
+                <div class="col-md-4 {{ $isEnergyActive ? '' : 'd-none' }}" id="{{ $eKey }}-min">
+                  <div class="form-group">
+                    <label for="{{ $dbPrefix }}_min" class="pf-mini-label">{{ $eLabel }} Minimum Tüketim</label>
+                    <input id="{{ $dbPrefix }}_min" type="text" name="{{ $dbPrefix }}_min"
+                           value="{{ old($dbPrefix . '_min', $product->{$dbPrefix . '_min'}) }}" class="form-control pf-input">
+                  </div>
+                </div>
+
+                <div class="col-md-4 {{ $isEnergyActive ? '' : 'd-none' }}" id="{{ $eKey }}-max">
+                  <div class="form-group">
+                    <label for="{{ $dbPrefix }}_max" class="pf-mini-label">{{ $eLabel }} Maximum Tüketim</label>
+                    <input id="{{ $dbPrefix }}_max" type="text" name="{{ $dbPrefix }}_max"
+                           value="{{ old($dbPrefix . '_max', $product->{$dbPrefix . '_max'}) }}" class="form-control pf-input">
+                  </div>
+                </div>
+
+                <div class="col-md-4 {{ $isEnergyActive ? '' : 'd-none' }}" id="{{ $eKey }}-ort">
+                  <div class="form-group">
+                    <label for="{{ $dbPrefix }}_ort" class="pf-mini-label">{{ $eLabel }} Ortalama Tüketim</label>
+                    <input id="{{ $dbPrefix }}_ort" type="text" name="{{ $dbPrefix }}_ort"
+                           value="{{ old($dbPrefix . '_ort', $product->{$dbPrefix . '_ort'}) }}" class="form-control pf-input">
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          </div>
+
+          {{-- Boyutlar ve Ağırlık --}}
+          <div class="pf-section mb-4">
+            <div class="pf-section-title">
+              <i class="fas fa-ruler-combined text-info mr-1"></i> Fiziksel Boyutlar & Ağırlık
+            </div>
+            <div class="row">
+              <div class="col-md-3 col-sm-6">
+                <div class="form-group mb-md-0">
+                  <label for="uzunluk" class="pf-label">Uzunluk <span class="text-danger">*</span></label>
+                  <input id="uzunluk" type="text" name="length" value="{{ old('length', $product->length) }}" class="form-control pf-input">
+                </div>
+              </div>
+              <div class="col-md-3 col-sm-6">
+                <div class="form-group mb-md-0">
+                  <label for="genislik" class="pf-label">Genişlik <span class="text-danger">*</span></label>
+                  <input id="genislik" type="text" name="width" value="{{ old('width', $product->width) }}" class="form-control pf-input">
+                </div>
+              </div>
+              <div class="col-md-3 col-sm-6">
+                <div class="form-group mb-sm-0">
+                  <label for="yukseklik" class="pf-label">Yükseklik <span class="text-danger">*</span></label>
+                  <input id="yukseklik" type="text" name="height" value="{{ old('height', $product->height) }}" class="form-control pf-input">
+                </div>
+              </div>
+              <div class="col-md-3 col-sm-6">
+                <div class="form-group mb-0">
+                  <label for="agirlik" class="pf-label">Ağırlık <span class="text-danger">*</span></label>
+                  <input id="agirlik" type="text" name="weight" value="{{ old('weight', $product->weight) }}" class="form-control pf-input">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {{-- Ürün Tipleri --}}
+          <div class="row">
+            @include('backend.product.urun_tipi')
+          </div>
+
+          {{-- Medya & 3D Model --}}
+          <div class="pf-section mb-4">
+            <div class="pf-section-title">
+              <i class="fas fa-photo-video text-success mr-1"></i> Görseller, 3D Model & Yayın Durumu
+            </div>
+            <div class="row">
+              <div class="col-md-5">
+                <div class="form-group mb-md-0">
+                  <label for="thumbnail" class="pf-label">Fotoğraflar (TR) <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <a id="lfm" data-input="thumbnail" data-preview="holder_tr" class="btn btn-primary pf-lfm-btn">
+                        <i class="fas fa-image mr-1"></i> Seç
+                      </a>
+                    </div>
+                    <input id="thumbnail" class="form-control pf-input" type="text" name="photo" value="{{ $product->photo }}">
+                  </div>
+                  <div id="holder_tr" class="pf-preview-holder">
+                    @if($product->photo)
+                      <img src="{{ explode(',', $product->photo)[0] }}" alt="Önizleme">
+                    @endif
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-group mb-md-0">
+                  <label for="model_link" class="pf-label">3D Model Link <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <a id="lfm2" data-input="model_link" data-preview="holder_model" class="btn btn-primary pf-lfm-btn">
+                        <i class="fas fa-cube mr-1"></i> Seç
+                      </a>
+                    </div>
+                    <input id="model_link" class="form-control pf-input" type="text" name="model_link" value="{{ $product->model_link }}">
+                  </div>
+                  <div id="holder_model" class="pf-preview-holder"></div>
+                </div>
+              </div>
+
+              <div class="col-md-3">
+                <div class="form-group mb-0">
+                  <label for="status" class="pf-label">Durum <span class="text-danger">*</span></label>
+                  <select name="status" id="status" class="form-control pf-input">
+                    <option value="active" {{ $product->status == 'active' ? 'selected' : '' }}>Aktif</option>
+                    <option value="inactive" {{ $product->status == 'inactive' ? 'selected' : '' }}>Pasif</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {{-- SEO Ayarları (TR) --}}
+          <div class="pf-section">
+            <div class="pf-section-title">
+              <i class="fas fa-search text-primary mr-1"></i> SEO Etiketleri (TR)
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="seo_title_tr" class="pf-label">SEO Title (TR)</label>
+                  <input type="text" value="{{ old('seo_title_tr', $product->seo_title_tr) }}"
+                         name="seo_title_tr" id="seo_title_tr" class="form-control pf-input">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group mb-md-0">
+                  <label for="seo_keywords_tr" class="pf-label">SEO Anahtar Kelimeler (TR)</label>
+                  <textarea rows="3" class="form-control pf-input" id="seo_keywords_tr" name="seo_keywords_tr">{{ old('seo_keywords_tr', $product->seo_keywords_tr) }}</textarea>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group mb-0">
+                  <label for="short_description" class="pf-label">SEO Description (TR)</label>
+                  <textarea rows="3" class="form-control pf-input" id="short_description" name="short_description">{{ old('short_description', $product->short_description) }}</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {{-- ==================== İNGİLİZCE / RUSÇA / ARAPÇA SEKMELERİ ==================== --}}
+        @php
+          $extraLangs = [
+            'tab2' => ['code' => 'en', 'name' => 'English (EN)', 'lfm' => 'lfm_en', 'dir' => 'ltr'],
+            'tab3' => ['code' => 'ru', 'name' => 'Русский (RU)', 'lfm' => 'lfm_ru', 'dir' => 'ltr'],
+            'tab4' => ['code' => 'ar', 'name' => 'العربية (AR)', 'lfm' => 'lfm_ar', 'dir' => 'rtl'],
+          ];
+        @endphp
+
+        @foreach($extraLangs as $tabKey => $lang)
+          @php $c = $lang['code']; @endphp
+          <div id="{{ $tabKey }}-content" class="tab-content hidden" dir="{{ $lang['dir'] }}">
+            <div class="pf-section mb-4">
+              <div class="pf-section-title">
+                <i class="fas fa-language text-primary mr-1"></i> Ürün İçeriği — {{ $lang['name'] }}
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="title_{{ $c }}" class="pf-label">Başlık ({{ strtoupper($c) }}) <span class="text-danger">*</span></label>
+                    <input id="title_{{ $c }}" type="text" name="title_{{ $c }}"
+                           value="{{ old('title_' . $c, $product->{'title_' . $c}) }}" class="form-control pf-input">
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="summary_{{ $c }}" class="pf-label">Alt Başlık ({{ strtoupper($c) }}) <span class="text-danger">*</span></label>
+                    <input id="summary_{{ $c }}" type="text" name="summary_{{ $c }}"
+                           value="{{ old('summary_' . $c, $product->{'summary_' . $c}) }}" class="form-control pf-input">
+                  </div>
+                </div>
+
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label for="description_{{ $c }}" class="pf-label">Açıklama ({{ strtoupper($c) }})</label>
+                    <textarea class="form-control pf-input" id="description_{{ $c }}"
+                              name="description_{{ $c }}" rows="5">{{ old('description_' . $c, $product->{'description_' . $c}) }}</textarea>
+                  </div>
+                </div>
+
+                <div class="col-md-12">
+                  <div class="form-group mb-0">
+                    <label for="thumbnail_{{ $c }}" class="pf-label">Fotoğraflar ({{ strtoupper($c) }}) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <div class="input-group-prepend">
+                        <a id="{{ $lang['lfm'] }}" data-input="thumbnail_{{ $c }}" data-preview="holder_{{ $c }}"
+                           class="btn btn-primary pf-lfm-btn">
+                          <i class="fas fa-image mr-1"></i> Seç
+                        </a>
+                      </div>
+                      <input id="thumbnail_{{ $c }}" class="form-control pf-input" type="text"
+                             name="photo_{{ $c }}" value="{{ $product->{'photo_' . $c} }}">
+                    </div>
+                    <div id="holder_{{ $c }}" class="pf-preview-holder">
+                      @if($product->{'photo_' . $c})
+                        <img src="{{ explode(',', $product->{'photo_' . $c})[0] }}" alt="Önizleme">
+                      @endif
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {{-- SEO Ayarları --}}
+            <div class="pf-section">
+              <div class="pf-section-title">
+                <i class="fas fa-search text-primary mr-1"></i> SEO Etiketleri ({{ strtoupper($c) }})
+              </div>
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label for="seo_title_{{ $c }}" class="pf-label">SEO Title ({{ strtoupper($c) }})</label>
+                    <input type="text" value="{{ old('seo_title_' . $c, $product->{'seo_title_' . $c}) }}"
+                           name="seo_title_{{ $c }}" id="seo_title_{{ $c }}" class="form-control pf-input">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group mb-md-0">
+                    <label for="seo_keywords_{{ $c }}" class="pf-label">SEO Anahtar Kelimeler ({{ strtoupper($c) }})</label>
+                    <textarea rows="3" class="form-control pf-input" id="seo_keywords_{{ $c }}"
+                              name="seo_keywords_{{ $c }}">{{ old('seo_keywords_' . $c, $product->{'seo_keywords_' . $c}) }}</textarea>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group mb-0">
+                    <label for="short_description_{{ $c }}" class="pf-label">SEO Description ({{ strtoupper($c) }})</label>
+                    <textarea rows="3" class="form-control pf-input" id="short_description_{{ $c }}"
+                              name="short_description_{{ $c }}">{{ old('short_description_' . $c, $product->{'short_description_' . $c}) }}</textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        @endforeach
+
+        {{-- Alt Kaydet Çubuğu --}}
+        <div class="pf-footer mt-4">
+          <button type="reset" class="btn btn-light pf-reset-btn">
+            <i class="fas fa-undo mr-1"></i> Sıfırla
+          </button>
+          <button type="submit" class="btn btn-success pf-save-btn">
+            <i class="fas fa-save mr-1"></i> Değişiklikleri Kaydet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('backend/css/tab.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/summernote/summernote.min.css') }}">
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/css/bootstrap-select.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
-        integrity="sha512-vKMx8UnXk60zUwyUnUPM3HbQo8QfmNx7+ltw8Pm5zLusl1XIfwcxo8DbWCqMGKaWeNxWA8yrx5v3SaVpMvR3CA=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="{{ asset('backend/summernote/summernote.min.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/css/bootstrap-select.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    .product-form .hidden { display: none; }
+    .product-form .pf-card { border: 0; border-radius: 14px; box-shadow: 0 2px 12px rgba(20, 30, 60, .07); overflow: hidden; }
+    .product-form .pf-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px 16px; flex-wrap: wrap; }
+    .product-form .pf-back-btn { display: inline-flex; align-items: center; padding: 7px 13px; border-radius: 10px; background: #f3f5fa; color: #4b5563; font-size: .84rem; font-weight: 600; text-decoration: none; transition: all .15s; }
+    .product-form .pf-back-btn:hover { background: #e5e9f4; color: #1f2937; text-decoration: none; }
+    .product-form .pf-id-pill { padding: 2px 10px; border-radius: 999px; background: #eaf0ff; color: #4e73df; font-size: .75rem; font-weight: 700; }
+    .product-form .pf-save-btn,
+    .product-form .pf-reset-btn { border-radius: 10px; font-weight: 600; padding: 8px 18px; font-size: .88rem; }
+
+    /* Dil Sekmeleri */
+    .product-form .pf-tabs { display: flex; gap: 4px; padding: 10px 16px 0; background: #f7f8fc; border-top: 1px solid #e8ebf3; border-bottom: 1px solid #e8ebf3; overflow-x: auto; }
+    .product-form .pf-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: transparent; border: 0; color: #6b7280; font-weight: 600; font-size: .9rem; border-radius: 10px 10px 0 0; cursor: pointer; transition: color .15s, background .15s; white-space: nowrap; }
+    .product-form .pf-tab:hover { color: #1f2937; background: #eef1f9; }
+    .product-form .pf-tab:focus { outline: none; }
+    .product-form .pf-tab.isActive { background: #fff; color: #4e73df; box-shadow: 0 -2px 0 #4e73df inset; }
+
+    /* Bölüm Kutuları */
+    .product-form .pf-section { background: #fbfcff; border: 1px solid #e8ebf3; border-radius: 12px; padding: 18px 20px; }
+    .product-form .pf-section-title { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #4b5563; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #eef1f8; }
+    .product-form .pf-sub-card { background: #fbfcff; border: 1px solid #e8ebf3; border-radius: 12px; overflow: hidden; }
+    .product-form .pf-sub-header { padding: 12px 20px; background: #f7f8fc; border-bottom: 1px solid #e8ebf3; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #4b5563; }
+    .product-form .pf-sub-body { padding: 18px 20px; }
+
+    /* Form Elemanları */
+    .product-form .pf-label { font-size: .84rem; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    .product-form .pf-mini-label { font-size: .78rem; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+    .product-form .pf-input { border-radius: 9px; border: 1px solid #dce1ee; font-size: .88rem; transition: border-color .15s, box-shadow .15s; }
+    .product-form .pf-input:focus { border-color: #4e73df; box-shadow: 0 0 0 3px rgba(78, 115, 223, .12); }
+    .product-form .pf-unit { background: #f3f5fa; border-color: #dce1ee; color: #6b7280; font-weight: 600; font-size: .75rem; }
+    .product-form .pf-lfm-btn { border-radius: 9px 0 0 9px; font-weight: 600; font-size: .84rem; display: inline-flex; align-items: center; }
+    .product-form .pf-preview-holder img { margin-top: 10px; max-height: 85px; border-radius: 8px; border: 1px solid #e8ebf3; padding: 2px; background: #fff; }
+    .product-form .pf-footer { display: flex; justify-content: flex-end; gap: 10px; padding-top: 16px; border-top: 1px solid #eef1f8; }
+  </style>
 @endpush
 
 @push('scripts')
-    <script src="/vendor/laravel-filemanager/js/stand-alone-button.js"></script>
-    <script src="{{ asset('backend/js/tab.js') }}"></script>
-    <script src="{{ asset('backend/summernote/summernote.min.js') }}"></script>
-    <script src="{{ asset('backend/summernote/summernote-ext-rtl.js') }}"></script>
-    <script src="{{ asset('backend/js/product.js') }}"></script>
-    <script src="{{ asset('backend/js/urun-kategori.js') }}"></script>
-    <script src="{{ asset('backend/js/id-selector.js') }}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/js/bootstrap-select.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"
-        integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="/vendor/laravel-filemanager/js/stand-alone-button.js"></script>
+  <script src="{{ asset('backend/js/tab.js') }}"></script>
+  <script src="{{ asset('backend/summernote/summernote.min.js') }}"></script>
+  <script src="{{ asset('backend/summernote/summernote-ext-rtl.js') }}"></script>
+  <script src="{{ asset('backend/js/product.js') }}"></script>
+  <script src="{{ asset('backend/js/urun-kategori.js') }}"></script>
+  <script src="{{ asset('backend/js/id-selector.js') }}"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/js/bootstrap-select.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-    <script>
-        $(document).ready(function(e) {
-            $('#product-update').submit(function(e) {
-                e.preventDefault();
+  <script>
+    $(document).ready(function () {
+      $('#product-update').submit(function (e) {
+        e.preventDefault();
 
-                $("#btn-submit").prepend('<i class="fa fa-spinner fa-spin"></i>');
-                $("#btn-submit").attr("disabled", 'disabled');
+        var $btn = $('#btn-submit');
+        $btn.prepend('<i class="fa fa-spinner fa-spin mr-1"></i>');
+        $btn.attr('disabled', 'disabled');
 
-                let url = $(this).attr('action');
-                var formData = new FormData(this);
+        var formData = new FormData(this);
 
-                $.ajaxSetup({
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    }
-                });
-
-                $.ajax({
-                    type: 'POST',
-                    url: '{{ route('product.update', $product->id) }}',
-                    data: formData,
-                    cache: false,
-                    processData: false,
-                    contentType: false,
-                    dataType: 'json',
-                    success: function(response) {
-                        // alert(response);
-                        if (response.code == 200) {
-                            // swal.fire(response.title, response.msg, 'success');
-                            toastr.success(response.msg);
-                        } else if (response.code == 400) {
-                            // swal.fire(response.title, response.msg, 'error');
-                            toastr.success(response.msg);
-                        }
-                        $("#btn-submit").find(".fa-spinner").remove();
-                        $("#btn-submit").removeAttr("disabled");
-
-                        document.querySelector(".popup").classList.remove("active");
-                        document.querySelector(".overlay-sidebar").classList.remove(
-                            "show-overlay-sidebar");
-                    },
-                    error: function(response) {
-                        alert(response);
-                        swal.fire('Hata', 'Bir Hata Oluştu', 'error');
-
-                        $("#btn-submit").find(".fa-spinner").remove();
-                        $("#btn-submit").removeAttr("disabled");
-
-                        document.querySelector(".popup").classList.remove("active");
-                        document.querySelector(".overlay-sidebar").classList.remove(
-                            "show-overlay-sidebar");
-                    }
-                });
-            });
-        });
-    </script>
-
-    <script>
-        var options = {
-            height: 300,
-            placeholder: 'Start typing your text...',
-            toolbar: [
-                ['style', ['bold', 'italic', 'underline', 'clear']],
-                ['fontsize', ['fontsize']],
-                ['color', ['color']],
-                ['para', ['ul', 'ol', 'paragraph']],
-                ['insert', ['ltr', 'rtl']],
-                ['insert', ['link', 'picture', 'video', 'hr']],
-                ['view', ['fullscreen', 'codeview']]
-            ]
-        };
-        summernote.summernote(options);
-    </script>
-
-    <script>
-        $('#lfm').filemanager('image');
-        $('#lfm_en').filemanager('image');
-        $('#lfm_ru').filemanager('image');
-        $('#lfm_ar').filemanager('image');
-        $('#lfm2').filemanager('files');
-
-        //$(document).ready(function() {
-        //  $('#description').summernote({
-        //    placeholder: "Açıklama Yazınız...",
-        //    tabsize: 2,
-        //    height: 150,
-        //    toolbar: [
-        //      // [groupName, [list of button]]
-        //        ['style', ['bold', 'italic', 'underline', 'clear']],
-        //        ['font', ['strikethrough', 'superscript', 'subscript']],
-        //        ['fontsize', ['fontsize']],
-        //        ['color', ['color']],
-        //        ['para', ['ul', 'ol', 'paragraph']],
-        //        ['height', ['height']]
-        //    ]
-        //  });
-        //});
-
-
-        //$(document).ready(function() {
-        //  $('#description_ru').summernote({
-        //    placeholder: "Açıklama Yazınız(RU)...",
-        //    tabsize: 2,
-        //    height: 150,
-        //    toolbar: [
-        //      // [groupName, [list of button]]
-        //        ['style', ['bold', 'italic', 'underline', 'clear']],
-        //        ['font', ['strikethrough', 'superscript', 'subscript']],
-        //        ['fontsize', ['fontsize']],
-        //        ['color', ['color']],
-        //        ['para', ['ul', 'ol', 'paragraph']],
-        //        ['height', ['height']]
-        //    ]
-        //  });
-        //});
-
-        $(document).ready(function() {
-            $('#description_ar').summernote({
-                placeholder: "Açıklama Yazınız...",
-                tabsize: 2,
-                height: 150,
-                toolbar: [
-                    ['style', ['bold', 'italic', 'underline', 'clear']],
-                    ['fontsize', ['fontsize']],
-                    ['color', ['color']],
-                    ['para', ['ul', 'ol', 'paragraph']],
-                    ['insert', ['ltr', 'rtl']],
-                    ['insert', ['link', 'picture', 'video', 'hr']],
-                    ['view', ['fullscreen', 'codeview']]
-                ]
-            });
+        $.ajaxSetup({
+          headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          }
         });
 
-        // $(document).ready(function() {
-        //   $('#short_description').summernote({
-        //     placeholder: "Kısa Açıklama Giriniz...",
-        //       tabsize: 2,
-        //       height: 150
-        //   });
-        // });
-        // $(document).ready(function() {
-        //   $('#video_link').summernote({
-        //     placeholder: "Lütfen Link Alanından Videonun Linkini Ekleyiniz...",
-        //       tabsize: 2,
-        //       height: 75
-        //   });
-        // });
-    </script>
+        $.ajax({
+          type: 'POST',
+          url: '{{ route('product.update', $product->id) }}',
+          data: formData,
+          cache: false,
+          processData: false,
+          contentType: false,
+          dataType: 'json',
+          success: function (response) {
+            if (response.code == 200) {
+              toastr.success(response.msg);
+            } else {
+              toastr.error(response.msg || 'Güncelleme sırasında bir sorun oluştu.');
+            }
+            $btn.find('.fa-spinner').remove();
+            $btn.removeAttr('disabled');
+          },
+          error: function () {
+            toastr.error('Bir hata oluştu, lütfen tekrar deneyin.');
+            $btn.find('.fa-spinner').remove();
+            $btn.removeAttr('disabled');
+          }
+        });
+      });
+
+      $('#description_ar').summernote({
+        placeholder: 'Açıklama Yazınız...',
+        tabsize: 2,
+        height: 150,
+        toolbar: [
+          ['style', ['bold', 'italic', 'underline', 'clear']],
+          ['fontsize', ['fontsize']],
+          ['color', ['color']],
+          ['para', ['ul', 'ol', 'paragraph']],
+          ['insert', ['ltr', 'rtl']],
+          ['insert', ['link', 'picture', 'video', 'hr']],
+          ['view', ['fullscreen', 'codeview']]
+        ]
+      });
+    });
+
+    $('#lfm').filemanager('image');
+    $('#lfm_en').filemanager('image');
+    $('#lfm_ru').filemanager('image');
+    $('#lfm_ar').filemanager('image');
+    $('#lfm2').filemanager('files');
+  </script>
 @endpush
