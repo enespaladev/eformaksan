@@ -78,12 +78,11 @@ class UsersController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit(string $locale,$id)
+    public function edit($id)
     {
         $user=User::findOrFail($id);
         return view('backend.users.edit')
-        ->with('user',$user)
-        ->with('locale', $locale);
+        ->with('user',$user);
     }
 
     /**
@@ -107,7 +106,7 @@ class UsersController extends Controller
         // dd($request->all());
         $data=$request->all();
         // dd($data);
-        
+
         $status=$user->fill($data)->save();
         if($status){
             request()->session()->flash('success','Başarıyla güncellendi');

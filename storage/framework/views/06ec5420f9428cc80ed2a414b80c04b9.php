@@ -1,638 +1,451 @@
+<?php
+    $langs = [
+        'tr' => ['flag' => 'tr', 'label' => 'Türkçe'],
+        'en' => ['flag' => 'gb', 'label' => 'English'],
+        'ru' => ['flag' => 'ru', 'label' => 'Русский'],
+        'ar' => ['flag' => 'sa', 'label' => 'العربية'],
+    ];
 
+    // Bölüm => alanlar [temel ad => [etiket, satır sayısı]]
+    $sections = [
+        'Ana Sayfa' => [
+            'icon' => 'fa-home',
+            'fields' => [
+                'header_ust' => ['Slider Üst Başlık', 3],
+                'header_alt' => ['Slider Alt Açıklama', 3],
+                'urunler_aciklama' => ['Ürünler Açıklama', 4],
+                'footer' => ['Footer', 3],
+            ],
+        ],
+        'Sayfa Açıklamaları' => [
+            'icon' => 'fa-file-alt',
+            'fields' => [
+                'bayilik_aciklama' => ['Bayilik Açıklama', 4],
+                'ik_aciklama' => ['İnsan Kaynakları Açıklama', 4],
+                'iletisim_aciklama' => ['İletişim Açıklama', 4],
+            ],
+        ],
+    ];
+
+    // Alan adı: Türkçe'de soneksiz (yalnızca footer "footer_tr"), diğer dillerde _en / _ru / _ar
+    $fname = function ($base, $code) {
+        if ($code === 'tr') {
+            return $base === 'footer' ? 'footer_tr' : $base;
+        }
+        return $base . '_' . $code;
+    };
+
+    // Hatalı alanların dilini bul (logo, adres, e-posta, telefon dillerden bağımsızdır)
+    $errorLangs = [];
+    foreach ($errors->keys() as $errKey) {
+        if (in_array($errKey, ['logo', 'adres', 'email', 'telefon'])) {
+            continue;
+        }
+        $errorLangs[preg_match('/_(en|ru|ar)$/', $errKey, $m) ? $m[1] : 'tr'] = true;
+    }
+    $activeLang = 'tr';
+    foreach ($langs as $code => $l) {
+        if (isset($errorLangs[$code])) {
+            $activeLang = $code;
+            break;
+        }
+    }
+
+    $logoVal = old('logo', $data->logo);
+?>
 
 <?php $__env->startSection('main-content'); ?>
-    <div class="card">
-        <article class='tab-area'>
+    <form method="post" action="<?php echo e(route('settings.update')); ?>" class="settings-form">
+        <?php echo csrf_field(); ?>
 
-            <div class="row">
-                <article class='tabs'>
-                    <div class="col-md-3">
-                        <button id='tab1' class='tab1 tablinks isActive'><i class="fi fi-tr"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab2' class='tab2 tablinks'><i class="fi fi-gb"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab3' class='tab3 tablinks'><i class="fi fi-ru"></i></button>
-                    </div>
-                    <div class="col-md-3">
-                        <button id='tab4' class='tab4 tablinks'><i class="fi fi-sa"></i></button>
-                    </div>
-                </article>
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0 font-weight-bold">Ayarlar</h4>
+                    <small class="text-muted">Site metinlerini, logoyu ve iletişim bilgilerini buradan
+                        yönetebilirsiniz.</small>
+                </div>
             </div>
 
-            <form method="post" action="<?php echo e(route('settings.update')); ?>">
-                <?php echo csrf_field(); ?>
+            <div class="row">
                 
+                <div class="col-lg-8 mb-4">
+                    
+                    <div class="card st-card mb-4">
+                        <div class="st-tabs" role="tablist">
+                            <?php $__currentLoopData = $langs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $code => $l): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <button type="button" class="st-tab <?php echo e($code === $activeLang ? 'is-active' : ''); ?>"
+                                    data-tab="<?php echo e($code); ?>" role="tab">
+                                    <span class="fi fi-<?php echo e($l['flag']); ?>"></span>
+                                    <span><?php echo e($l['label']); ?></span>
+                                    <?php if(isset($errorLangs[$code])): ?>
+                                        <span class="st-dot" title="Bu sekmede hata var"></span>
+                                    <?php endif; ?>
+                                </button>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
 
-                <!---------------------- TÜRKÇE ---------------------->
-                <div class='accordion-tab tab1 isActive'></div>
-                <article id='tab1-content' class='tab-content'>
-                    <article class='tab-text'>
-                        <h5 class="card-header">Ayarlar</h5>
+                        <div class="card-body">
+                            <?php $__currentLoopData = $langs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $code => $l): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <?php
+                                    $lang = strtoupper($code);
+                                    $isRtl = $code === 'ar';
+                                ?>
+
+                                <div class="st-pane <?php echo e($code === $activeLang ? 'is-active' : ''); ?>"
+                                    data-pane="<?php echo e($code); ?>">
+                                    <?php $__currentLoopData = $sections; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sectionLabel => $section): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <section class="st-section">
+                                            <div class="st-section-head"><i class="fas <?php echo e($section['icon']); ?>"></i>
+                                                <?php echo e($sectionLabel); ?></div>
+                                            <div class="st-section-body">
+                                                <?php $__currentLoopData = $section['fields']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $base => $meta): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                    <?php $key = $fname($base, $code); ?>
+                                                    <div class="form-group <?php echo e($loop->last ? 'mb-0' : ''); ?>">
+                                                        <label for="<?php echo e($key); ?>" class="st-label">
+                                                            <?php echo e($sectionLabel === 'Ana Sayfa' ? 'Ana Sayfa ' : ''); ?><?php echo e($meta[0]); ?>
+
+                                                            (<?php echo e($lang); ?>)
+                                                            <span class="text-danger">*</span>
+                                                        </label>
+                                                        <textarea id="<?php echo e($key); ?>" name="<?php echo e($key); ?>" rows="<?php echo e($meta[1]); ?>"
+                                                            class="form-control <?php $__errorArgs = [$key];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>" <?php if($isRtl): ?> dir="rtl" <?php endif; ?>><?php echo e(old($key, $data->$key)); ?></textarea>
+                                                        <?php $__errorArgs = [$key];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                                                            <div class="invalid-feedback d-block"><?php echo e($message); ?></div>
+                                                        <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                                                    </div>
+                                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                            </div>
+                                        </section>
+                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                </div>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                    </div>
+
+                    
+                    <div class="card st-card">
+                        <div class="st-section-head st-card-head"><i class="fas fa-building"></i> Logo ve İletişim Bilgileri
+                        </div>
                         <div class="card-body">
 
                             <div class="form-group">
-                                <label for="header_ust" class="col-form-label">Ana Sayfa Slider Üst Başlık<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="header_ust" name="header_ust"><?php echo e($data->header_ust); ?></textarea>
-                                <?php $__errorArgs = ['header_ust'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="header-alt" class="col-form-label">Ana Sayfa Slider Alt Açıklama<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="header_alt" name="header_alt"><?php echo e($data->header_alt); ?></textarea>
-                                <?php $__errorArgs = ['header_alt'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="urunler_aciklama" class="col-form-label">Ana Sayfa Ürünler Açıklama<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="urunler_aciklama" name="urunler_aciklama"><?php echo e($data->urunler_aciklama); ?></textarea>
-                                <?php $__errorArgs = ['urunler_aciklama'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="footer_tr" class="col-form-label">Ana Sayfa Footer<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="footer_tr" name="footer_tr"><?php echo e($data->footer_tr); ?></textarea>
-                                <?php $__errorArgs = ['footer_tr'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="header-alt" class="col-form-label">Bayilik Açıklama<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="bayilik_aciklama" name="bayilik_aciklama"><?php echo e($data->bayilik_aciklama); ?></textarea>
-                                <?php $__errorArgs = ['bayilik_aciklama'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="ik_aciklama" class="col-form-label">İnsan Kaynakları Açıklama<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="ik_aciklama" name="ik_aciklama"><?php echo e($data->ik_aciklama); ?></textarea>
-                                <?php $__errorArgs = ['ik_aciklama'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="iletisim_aciklama" class="col-form-label">İletişim Açıklama<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="iletisim_aciklama" name="iletisim_aciklama"><?php echo e($data->iletisim_aciklama); ?></textarea>
-                                <?php $__errorArgs = ['iletisim_aciklama'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="inputPhoto" class="col-form-label">Logo <span class="text-danger">*</span></label>
+                                <label for="thumbnail1" class="st-label">Logo <span class="text-danger">*</span></label>
                                 <div class="input-group">
-                                    <span class="input-group-btn">
+                                    <div class="input-group-prepend">
                                         <a id="lfm1" data-input="thumbnail1" data-preview="holder1"
                                             class="btn btn-primary">
                                             <i class="fa fa-picture-o"></i> Seç
                                         </a>
-                                    </span>
-                                    <input id="thumbnail1" class="form-control" type="text" name="logo" value="<?php echo e($data->logo); ?>">
+                                    </div>
+                                    <input id="thumbnail1" type="text" name="logo" value="<?php echo e($logoVal); ?>"
+                                        class="form-control <?php $__errorArgs = ['logo'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>" placeholder="Logo yolu">
                                 </div>
-
-                                <div id="holder1" style="margin-top:15px;max-height:100px;"></div>
                                 <?php $__errorArgs = ['logo'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
+                                    <div class="text-danger small mt-1"><?php echo e($message); ?></div>
                                 <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
+                                <div id="holder1" class="st-preview">
+                                    <?php if($logoVal): ?>
+                                        <img src="<?php echo e($logoVal); ?>" alt="Logo önizleme">
+                                    <?php endif; ?>
+                                </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="adres" class="col-form-label">Adres <span
-                                        class="text-danger">*</span></label>
-                                <input type="text" class="form-control" name="adres" required
-                                    value="<?php echo e($data->adres); ?>">
+                                <label for="adres" class="st-label">Adres <span class="text-danger">*</span></label>
+                                <input id="adres" type="text" name="adres"
+                                    value="<?php echo e(old('adres', $data->adres)); ?>"
+                                    class="form-control <?php $__errorArgs = ['adres'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>">
                                 <?php $__errorArgs = ['adres'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
+                                    <div class="invalid-feedback d-block"><?php echo e($message); ?></div>
                                 <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
                             </div>
 
-                            <div class="form-group">
-                                <label for="email" class="col-form-label">E-Posta <span
-                                        class="text-danger">*</span></label>
-                                <input type="email" class="form-control" name="email" required
-                                    value="<?php echo e($data->email); ?>">
-                                <?php $__errorArgs = ['email'];
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-0">
+                                        <label for="email" class="st-label">E-Posta <span
+                                                class="text-danger">*</span></label>
+                                        <input id="email" type="email" name="email"
+                                            value="<?php echo e(old('email', $data->email)); ?>"
+                                            class="form-control <?php $__errorArgs = ['email'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>">
+                                        <?php $__errorArgs = ['email'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
+                                            <div class="invalid-feedback d-block"><?php echo e($message); ?></div>
+                                        <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="telefon" class="col-form-label">Telefon Numarası <span
-                                        class="text-danger">*</span></label>
-                                <input type="text" class="form-control" name="telefon" required
-                                    value="<?php echo e($data->telefon); ?>">
-                                <?php $__errorArgs = ['telefon'];
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-0">
+                                        <label for="telefon" class="st-label">Telefon Numarası <span
+                                                class="text-danger">*</span></label>
+                                        <input id="telefon" type="text" name="telefon"
+                                            value="<?php echo e(old('telefon', $data->telefon)); ?>"
+                                            class="form-control <?php $__errorArgs = ['telefon'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>">
+                                        <?php $__errorArgs = ['telefon'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
+                                            <div class="invalid-feedback d-block"><?php echo e($message); ?></div>
+                                        <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="form-group mb-3">
-                                <button class="btn btn-success" type="submit">Güncelle</button>
-                            </div>
                         </div>
-                    </article>
-                </article>     
+                    </div>
+                </div>
 
-                <!---------------------- İNGİLİZCE ---------------------->
-                <div class='accordion-tab tab2'></div>      
-                <article id='tab2-content' class='tab-content hidden'>
-                    <article class='tab-text'>      
-                        <h5 class="card-header">Ayarlar(EN)</h5>
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label for="header_ust_en" class="col-form-label">Ana Sayfa Slider Üst Başlık(EN)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="header_ust_en" name="header_ust_en"><?php echo e($data->header_ust_en); ?></textarea>
-                                <?php $__errorArgs = ['header_ust_en'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="header-alt_en" class="col-form-label">Ana Sayfa Slider Alt Açıklama(EN)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="header_alt_en" name="header_alt_en"><?php echo e($data->header_alt_en); ?></textarea>
-                                <?php $__errorArgs = ['header_alt_en'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="urunler_aciklama_en" class="col-form-label">Ana Sayfa Ürünler Açıklama(EN)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="urunler_aciklama_en" name="urunler_aciklama_en"><?php echo e($data->urunler_aciklama_en); ?></textarea>
-                                <?php $__errorArgs = ['urunler_aciklama_en'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                              <div class="form-group">
-                                <label for="footer_en" class="col-form-label">Ana Sayfa Footer(EN)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="footer_en" name="footer_en"><?php echo e($data->footer_en); ?></textarea>
-                                <?php $__errorArgs = ['footer_en'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="header-alt" class="col-form-label">Bayilik Açıklama(EN)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="bayilik_aciklama_en" name="bayilik_aciklama_en"><?php echo e($data->bayilik_aciklama_en); ?></textarea>
-                                <?php $__errorArgs = ['bayilik_aciklama_en'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="ik_aciklama" class="col-form-label">İnsan Kaynakları Açıklama(EN)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="ik_aciklama_en" name="ik_aciklama_en"><?php echo e($data->ik_aciklama_en); ?></textarea>
-                                <?php $__errorArgs = ['ik_aciklama_en'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="iletisim_aciklama" class="col-form-label">İletişim Açıklama(EN)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="iletisim_aciklama_en" name="iletisim_aciklama_en"><?php echo e($data->iletisim_aciklama_en); ?></textarea>
-                                <?php $__errorArgs = ['iletisim_aciklama_en'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                        </div>
-                    </article>
-                </article>
                 
-                <!---------------------- RUSÇA ---------------------->
-                <div class='accordion-tab tab3'></div>      
-                <article id='tab3-content' class='tab-content hidden'>
-                    <article class='tab-text'>      
-                        <h5 class="card-header">Ayarlar(RU)</h5>
+                <div class="col-lg-4 mb-4">
+                    <div class="card st-card st-sticky">
                         <div class="card-body">
-                            <div class="form-group">
-                                <label for="header_ust_ru" class="col-form-label">Ana Sayfa Slider Üst Başlık(RU)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="header_ust_ru" name="header_ust_ru"><?php echo e($data->header_ust_ru); ?></textarea>
-                                <?php $__errorArgs = ['header_ust_ru'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="header-alt_ru" class="col-form-label">Ana Sayfa Slider Alt Açıklama(RU)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="header_alt_ru" name="header_alt_ru"><?php echo e($data->header_alt_ru); ?></textarea>
-                                <?php $__errorArgs = ['header_alt_ru'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="urunler_aciklama_ru" class="col-form-label">Ana Sayfa Ürünler Açıklama(RU)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="urunler_aciklama_ru" name="urunler_aciklama_ru"><?php echo e($data->urunler_aciklama_ru); ?></textarea>
-                                <?php $__errorArgs = ['urunler_aciklama_ru'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="footer_ru" class="col-form-label">Ana Sayfa Footer(RU)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="footer_ru" name="footer_ru"><?php echo e($data->footer_ru); ?></textarea>
-                                <?php $__errorArgs = ['footer_ru'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="header-alt" class="col-form-label">Bayilik Açıklama(RU)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="bayilik_aciklama_ru" name="bayilik_aciklama_ru"><?php echo e($data->bayilik_aciklama_ru); ?></textarea>
-                                <?php $__errorArgs = ['bayilik_aciklama_ru'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="ik_aciklama" class="col-form-label">İnsan Kaynakları Açıklama(RU)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="ik_aciklama_ru" name="ik_aciklama_ru"><?php echo e($data->ik_aciklama_ru); ?></textarea>
-                                <?php $__errorArgs = ['ik_aciklama_ru'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="iletisim_aciklama" class="col-form-label">İletişim Açıklama(RU)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="iletisim_aciklama_ru" name="iletisim_aciklama_ru"><?php echo e($data->iletisim_aciklama_ru); ?></textarea>
-                                <?php $__errorArgs = ['iletisim_aciklama_ru'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
+                            <h6 class="font-weight-bold mb-2">Kaydet</h6>
+                            <p class="text-muted small mb-3">Tüm dillerdeki metinler, logo ve iletişim bilgileri tek seferde
+                                güncellenir.</p>
+                            <button type="submit" class="btn btn-success btn-block btn-lg">
+                                <i class="fa fa-check"></i> Güncelle
+                            </button>
                         </div>
-                    </article>
-                </article>
-                
-                <!---------------------- ARAPÇA ---------------------->
-                <div class='accordion-tab tab4'></div>      
-                <article id='tab4-content' class='tab-content hidden'>
-                    <article class='tab-text'>      
-                        <h5 class="card-header">Ayarlar(AR)</h5>
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label for="header_ust_ar" class="col-form-label">Ana Sayfa Slider Üst Başlık(AR)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="header_ust_ar" name="header_ust_ar"><?php echo e($data->header_ust_ar); ?></textarea>
-                                <?php $__errorArgs = ['header_ust_ar'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-                            <div class="form-group">
-                                <label for="header-alt_ar" class="col-form-label">Ana Sayfa Slider Alt Açıklama(AR)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="header_alt_ar" name="header_alt_ar"><?php echo e($data->header_alt_ar); ?></textarea>
-                                <?php $__errorArgs = ['header_alt_ar'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="urunler_aciklama_ar" class="col-form-label">Ana Sayfa Ürünler Açıklama(AR)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="urunler_aciklama_ar" name="urunler_aciklama_ar"><?php echo e($data->urunler_aciklama_ar); ?></textarea>
-                                <?php $__errorArgs = ['urunler_aciklama_ar'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="footer_ar" class="col-form-label">Ana Sayfa Footer(AR)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="footer_ar" name="footer_ar"><?php echo e($data->footer_ar); ?></textarea>
-                                <?php $__errorArgs = ['footer_ar'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="header-alt" class="col-form-label">Bayilik Açıklama(AR)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="bayilik_aciklama_ar" name="bayilik_aciklama_ar"><?php echo e($data->bayilik_aciklama_ar); ?></textarea>
-                                <?php $__errorArgs = ['bayilik_aciklama_ar'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="ik_aciklama" class="col-form-label">İnsan Kaynakları Açıklama(AR)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="ik_aciklama_ar" name="ik_aciklama_ar"><?php echo e($data->ik_aciklama_ar); ?></textarea>
-                                <?php $__errorArgs = ['ik_aciklama_ar'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="iletisim_aciklama" class="col-form-label">İletişim Açıklama(AR)<span
-                                        class="text-danger">*</span></label>
-                                <textarea class="form-control" id="iletisim_aciklama_ar" name="iletisim_aciklama_ar"><?php echo e($data->iletisim_aciklama_ar); ?></textarea>
-                                <?php $__errorArgs = ['iletisim_aciklama_ar'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                    <span class="text-danger"><?php echo e($message); ?></span>
-                                <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                            </div>
-                        </div>
-                    </article>
-                </article>
-
-            </form>
-        </article>
-    </div>
+    </form>
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startPush('styles'); ?>
-    <link rel="stylesheet" href="<?php echo e(asset('backend/css/tab.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('backend/summernote/summernote.min.css')); ?>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/css/bootstrap-select.css" />
+    <style>
+        .settings-form .st-card {
+            border: 0;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(20, 30, 60, .07);
+            overflow: hidden;
+        }
+
+        .settings-form .st-sticky {
+            position: sticky;
+            top: 90px;
+        }
+
+        .settings-form .st-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: .85rem;
+            color: #4a5568;
+            margin-bottom: .35rem;
+        }
+
+        /* Sekmeler */
+        .settings-form .st-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 10px 12px 0;
+            background: #f7f8fc;
+            border-bottom: 1px solid #e8ebf3;
+            overflow-x: auto;
+        }
+
+        .settings-form .st-tab {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: 0;
+            background: transparent;
+            color: #6b7280;
+            font-weight: 600;
+            font-size: .9rem;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            transition: color .15s, background .15s;
+            white-space: nowrap;
+        }
+
+        .settings-form .st-tab:hover {
+            color: #1f2937;
+            background: #eef1f9;
+        }
+
+        .settings-form .st-tab.is-active {
+            background: #fff;
+            color: #4e73df;
+            box-shadow: 0 -2px 0 #4e73df inset;
+        }
+
+        .settings-form .st-tab:focus {
+            outline: none;
+        }
+
+        .settings-form .st-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e74a3b;
+        }
+
+        /* Paneller */
+        .settings-form .st-pane {
+            display: none;
+            animation: stFade .2s ease;
+        }
+
+        .settings-form .st-pane.is-active {
+            display: block;
+        }
+
+        @keyframes stFade {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* Bölüm kartları */
+        .settings-form .st-section {
+            border: 1px solid #e8ebf3;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .settings-form .st-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .settings-form .st-section-head {
+            padding: 12px 16px;
+            background: #f7f8fc;
+            border-bottom: 1px solid #e8ebf3;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .settings-form .st-section-head i {
+            color: #4e73df;
+            margin-right: 6px;
+        }
+
+        .settings-form .st-section-body {
+            padding: 16px;
+        }
+
+        /* Logo önizleme */
+        .settings-form .st-preview {
+            margin-top: 14px;
+        }
+
+        .settings-form .st-preview img {
+            max-height: 90px;
+            max-width: 100%;
+            border-radius: 10px;
+            border: 1px solid #e8ebf3;
+            padding: 8px;
+            background: #fff;
+        }
+
+        .settings-form .form-control:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 .2rem rgba(78, 115, 223, .15);
+        }
+    </style>
 <?php $__env->stopPush(); ?>
+
 <?php $__env->startPush('scripts'); ?>
-    <script src="<?php echo e(asset('backend/js/tab.js')); ?>"></script>
     <script src="/vendor/laravel-filemanager/js/stand-alone-button.js"></script>
     <script src="<?php echo e(asset('backend/summernote/summernote.min.js')); ?>"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/js/bootstrap-select.min.js"></script>
-
     <script>
-        $('#lfm').filemanager('image');
+        // Sekme geçişi
+        document.querySelectorAll('.settings-form .st-tab').forEach(function(tab) {
+            tab.addEventListener('click', function() {
+                var code = this.dataset.tab;
+                document.querySelectorAll('.settings-form .st-tab').forEach(function(t) {
+                    t.classList.toggle('is-active', t === tab);
+                });
+                document.querySelectorAll('.settings-form .st-pane').forEach(function(p) {
+                    p.classList.toggle('is-active', p.dataset.pane === code);
+                });
+            });
+        });
+
+        // Dosya yöneticisi (logo)
         $('#lfm1').filemanager('image');
-
-        // $(document).ready(function() {
-        //   $('#summary').summernote({
-        //   placeholder: "Write short description.....",
-        //     tabsize: 2,
-        //     height: 150
-        //   });
-        // });
-
-        // $(document).ready(function() {
-        //   $('#quote').summernote({
-        //     placeholder: "Write short Quote.....",
-        //       tabsize: 2,
-        //       height: 100
-        //   });
-        // });
-
-        // $(document).ready(function() {
-        //   $('#description').summernote({
-        //     placeholder: "Write detail description.....",
-        //       tabsize: 2,
-        //       height: 150
-        //   });
-        // });
     </script>
 <?php $__env->stopPush(); ?>
 

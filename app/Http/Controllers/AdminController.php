@@ -17,23 +17,22 @@ class AdminController extends Controller
         ->groupBy('day_name','day')
         ->orderBy('day')
         ->get();
-        
+
      $array[] = ['Name', 'Number'];
      foreach($data as $key => $value)
      {
        $array[++$key] = [$value->day_name, $value->count];
      }
     //  return $data;
-    
+
      return view('backend.index')->with('users', json_encode($array));
     }
 
-    public function profile(string $locale){
+    public function profile(){
         $profile=Auth()->user();
         // return $profile;
         return view('backend.users.profile')
-        ->with('profile',$profile)
-        ->with('locale', $locale);
+        ->with('profile',$profile);
     }
 
     public function profileUpdate(Request $request,string $locale,$id){
@@ -78,9 +77,9 @@ class AdminController extends Controller
             'new_password' => ['required'],
             'new_confirm_password' => ['same:new_password'],
         ]);
-   
+
         User::find(auth()->user()->id)->update(['password'=> Hash::make($request->new_password)]);
-   
+
         return redirect()->route('admin')
         ->with('success','Şifre Başarıyla Güncellendi')
         ->with('locale', $locale);
