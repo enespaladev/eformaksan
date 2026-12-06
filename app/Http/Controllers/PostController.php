@@ -120,7 +120,7 @@ class PostController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit(string $locale, $id)
+    public function edit($id)
     {
         $post=Post::findOrFail($id);
         $categories=PostCategory::get();
@@ -130,8 +130,7 @@ class PostController extends Controller
         ->with('categories',$categories)
         ->with('users',$users)
         ->with('tags',$tags)
-        ->with('post',$post)
-        ->with('locale', $locale);
+        ->with('post',$post);
     }
 
     /**

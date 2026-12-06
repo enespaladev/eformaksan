@@ -81,12 +81,11 @@ class PostTagController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit(string $locale,$id)
+    public function edit($id)
     {
         $postTag=PostTag::findOrFail($id);
         return view('backend.posttag.edit')
-        ->with('postTag',$postTag)
-        ->with('locale',$locale);
+        ->with('postTag',$postTag);
     }
 
     /**
