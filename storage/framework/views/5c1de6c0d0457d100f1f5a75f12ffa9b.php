@@ -1,86 +1,266 @@
+<?php
+  $messages     = collect(Helper::messageList());
+  $messageCount = $messages->count();
+?>
+
 <div id="messages">
-    <a class="nav-link dropdown-toggle" href="#" id="messagesDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-        <i class="fas fa-envelope fa-fw"></i>
-        <!-- Counter - Messages -->
-        <?php if(count(Helper::messageList())>5): ?>
-            <span data-count="5" class="badge badge-danger badge-counter">5+</span>
-        <?php else: ?> 
+  <a class="nav-link dropdown-toggle" href="#" id="messagesDropdown" role="button"
+     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Mesaj Merkezi">
+    <i class="fas fa-envelope fa-fw"></i>
+    
+    <span data-count="<?php echo e($messageCount); ?>"
+          class="badge badge-danger badge-counter count <?php echo e($messageCount == 0 ? 'd-none' : ''); ?>">
+      <?php echo e($messageCount > 5 ? '5+' : $messageCount); ?>
 
-    <span data-count="<?php echo e(count(Helper::messageList())); ?>" class="badge badge-danger badge-counter"><?php echo e(count(Helper::messageList())); ?></span>
+    </span>
+  </a>
 
-        <?php endif; ?>
-    </a>
-    <!-- Dropdown - Messages -->
-    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="messagesDropdown">
-        <h6 class="dropdown-header">
-        Mesaj Merkezi
-        </h6>
-        <div id="message-items">
-            <?php $__currentLoopData = Helper::messageList(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $message): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <a class="dropdown-item d-flex align-items-center" href="<?php echo e(route('message.show',$message->id)); ?>">
-                    <div class="dropdown-list-image mr-3">
-                        <?php if($message->photo): ?>
-                        <img class="rounded-circle" src="<?php echo e($message->photo); ?>" alt="profile">
-                        <?php else: ?> 
-                        <img class="rounded-circle" src="<?php echo e(asset('backend/img/avatar.png')); ?>" alt="default img">
-                        <?php endif; ?>
-                        
-                    </div>
-                    <div class="font-weight-bold">
-                        <div class="text-truncate"><?php echo e($message->ad_soyad); ?></div>
-                        <div class="small text-gray-500"><?php echo e($message->telefon); ?> · <?php echo e($message->created_at->diffForHumans()); ?></div>
-                    </div>
-                </a>
-                <?php if($loop->index+1==5): ?> 
-                  <?php 
-                    break;
-                  ?>
-                <?php endif; ?>
-            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </div>
-        <a class="dropdown-item text-center small text-gray-500" href="<?php echo e(route('message.index')); ?>">Tum Mesajlari Gor</a>
+  
+  <div class="dropdown-list dropdown-menu dropdown-menu-right modern-msg-dropdown animated--grow-in"
+       aria-labelledby="messagesDropdown">
+
+    <div class="mmd-header">
+      <div class="d-flex align-items-center" style="gap: 8px;">
+        <span class="mmd-title">Mesaj Merkezi</span>
+        <span class="mmd-badge count-pill"><?php echo e($messageCount); ?></span>
+      </div>
+      <span class="mmd-subtitle">Son Gelenler</span>
     </div>
+
+    <div id="message-items" class="mmd-list">
+      <?php $__empty_1 = true; $__currentLoopData = $messages->take(5); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $message): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+        <?php
+          $avatar = $message->photo ?: asset('backend/img/avatar.png');
+        ?>
+        <a class="dropdown-item mmd-item message-item" href="<?php echo e(route('message.show', $message->id)); ?>">
+          <div class="mmd-avatar-wrap">
+            <img class="mmd-avatar" src="<?php echo e($avatar); ?>" alt="<?php echo e($message->ad_soyad); ?>">
+            <span class="mmd-unread-dot"></span>
+          </div>
+
+          <div class="mmd-content">
+            <div class="d-flex justify-content-between align-items-center" style="gap: 6px;">
+              <span class="mmd-sender text-truncate"><?php echo e($message->ad_soyad); ?></span>
+              <span class="mmd-time"><?php echo e(optional($message->created_at)->diffForHumans()); ?></span>
+            </div>
+            <div class="mmd-meta text-truncate">
+              <i class="fas fa-phone-alt mr-1"></i><?php echo e($message->telefon ?: 'Telefon belirtilmemiş'); ?>
+
+            </div>
+          </div>
+        </a>
+      <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+        <div id="no-message-placeholder" class="mmd-empty">
+          <div class="mmd-empty-icon">
+            <i class="far fa-envelope-open"></i>
+          </div>
+          <div class="font-weight-bold text-dark small">Okunmamış mesaj yok</div>
+          <small class="text-muted">Yeni iletişim formları burada görünür</small>
+        </div>
+      <?php endif; ?>
+    </div>
+
+    <a class="mmd-footer" href="<?php echo e(route('message.index')); ?>">
+      <span>Tüm Mesajları Gör</span>
+      <i class="fas fa-arrow-right ml-1"></i>
+    </a>
+  </div>
 </div>
 
+<style>
+  .modern-msg-dropdown {
+    width: 340px !important;
+    border: 1px solid #e8ebf3 !important;
+    border-radius: 14px !important;
+    padding: 0 !important;
+    margin-top: 8px !important;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(20, 30, 60, .14) !important;
+  }
+
+  /* Başlık */
+  .modern-msg-dropdown .mmd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 16px;
+    background: #f7f8fc;
+    border-bottom: 1px solid #e8ebf3;
+  }
+  .modern-msg-dropdown .mmd-title {
+    font-size: .85rem;
+    font-weight: 700;
+    color: #1f2937;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .modern-msg-dropdown .mmd-badge {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #eaf0ff;
+    color: #4e73df;
+    font-size: .72rem;
+    font-weight: 700;
+  }
+  .modern-msg-dropdown .mmd-subtitle {
+    font-size: .72rem;
+    font-weight: 600;
+    color: #9ca3af;
+  }
+
+  /* Mesaj Öğeleri */
+  .modern-msg-dropdown .mmd-list {
+    max-height: 310px;
+    overflow-y: auto;
+  }
+  .modern-msg-dropdown .mmd-item {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px !important;
+    border-bottom: 1px solid #f1f3f9 !important;
+    white-space: normal !important;
+    transition: background .15s ease;
+  }
+  .modern-msg-dropdown .mmd-item:last-child {
+    border-bottom: 0 !important;
+  }
+  .modern-msg-dropdown .mmd-item:hover {
+    background: #f6f8fe !important;
+  }
+  .modern-msg-dropdown .mmd-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .modern-msg-dropdown .mmd-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e8ebf3;
+    background: #fff;
+  }
+  .modern-msg-dropdown .mmd-unread-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #4e73df;
+    border: 2px solid #fff;
+  }
+  .modern-msg-dropdown .mmd-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .modern-msg-dropdown .mmd-sender {
+    font-size: .84rem;
+    font-weight: 700;
+    color: #1f2937;
+  }
+  .modern-msg-dropdown .mmd-time {
+    font-size: .7rem;
+    color: #9ca3af;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .modern-msg-dropdown .mmd-meta {
+    font-size: .76rem;
+    color: #6b7280;
+    margin-top: 2px;
+  }
+  .modern-msg-dropdown .mmd-meta i {
+    font-size: .68rem;
+    color: #9ca3af;
+  }
+
+  /* Boş Durum */
+  .modern-msg-dropdown .mmd-empty {
+    padding: 28px 16px;
+    text-align: center;
+  }
+  .modern-msg-dropdown .mmd-empty-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #f3f5fa;
+    color: #9ca3af;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+
+  /* Alt Bağlantı */
+  .modern-msg-dropdown .mmd-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    background: #fafbfe;
+    border-top: 1px solid #e8ebf3;
+    font-size: .8rem;
+    font-weight: 700;
+    color: #4e73df;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .modern-msg-dropdown .mmd-footer:hover {
+    background: #eaf0ff;
+    color: #3656b8;
+    text-decoration: none;
+  }
+</style>
 
 <?php $__env->startPush('scripts'); ?>
 <script type="text/javascript">
-  $(document).ready(function() {
+  $(document).ready(function () {
+    if (typeof Echo === 'undefined') return;
 
     Echo.channel('message')
       .listen('MessageSent', (e) => {
+        const $container   = $('#message-items');
+        const $counterArea = $('#messages .count');
+        const $headerPill  = $('#messages .count-pill');
 
-      const message_container = $('#message-items');
-      const message_counter_area = $('#messages .count');
-      const message_counter = parseInt( $(message_counter_area).attr('data-count') ) + 1;
-      const message_length = parseInt( $('#message-items>.dropdown-item').length );
-      $(message_counter_area).attr('data-count', message_counter);
+        const currentCount = parseInt($counterArea.attr('data-count'), 10) || 0;
+        const nextCount    = currentCount + 1;
 
-      const data = `
-      <a class="dropdown-item d-flex align-items-center message-item" href="${e.message.url}">
-        <div class="dropdown-list-image mr-3">
-          <img class="rounded-circle" src="${e.message.photo}" alt="${e.message.ad_soyad}">
-        </div>
-        <div class="font-weight-bold">
-          <div class="text-truncate">${e.message.ad_soyad}</div>
-          <div class="small text-gray-500">${e.message.telefon} · ${e.message.date}</div>
-        </div>
-      </a>
-      `;
+        $('#no-message-placeholder').remove();
 
-      $(message_container).prepend(data);
+        $counterArea.attr('data-count', nextCount).removeClass('d-none');
+        $counterArea.text(nextCount <= 5 ? nextCount : '5+');
+        $headerPill.text(nextCount);
 
-      if(message_counter<=5){
-        $(message_counter_area).text( message_counter );
-      }else{ 
-        $(message_counter_area).text('5+');
-      };
+        const avatarSrc = e.message.photo || "<?php echo e(asset('backend/img/avatar.png')); ?>";
+        const phoneText = e.message.telefon || 'Telefon belirtilmemiş';
 
-      if(message_length>=5) $(message_container).find('.message-item').last().remove();
+        const html = `
+          <a class="dropdown-item mmd-item message-item" href="${e.message.url}">
+            <div class="mmd-avatar-wrap">
+              <img class="mmd-avatar" src="${avatarSrc}" alt="${e.message.ad_soyad}">
+              <span class="mmd-unread-dot"></span>
+            </div>
+            <div class="mmd-content">
+              <div class="d-flex justify-content-between align-items-center" style="gap: 6px;">
+                <span class="mmd-sender text-truncate">${e.message.ad_soyad}</span>
+                <span class="mmd-time">${e.message.date}</span>
+              </div>
+              <div class="mmd-meta text-truncate">
+                <i class="fas fa-phone-alt mr-1"></i>${phoneText}
+              </div>
+            </div>
+          </a>
+        `;
 
-    });
+        $container.prepend(html);
 
+        if ($container.find('.message-item').length > 5) {
+          $container.find('.message-item').last().remove();
+        }
+      });
   });
 </script>
-<?php $__env->stopPush(); ?>
-<?php /**PATH /home/dhf_it/eformaksan/resources/views/backend/message/message.blade.php ENDPATH**/ ?>
+<?php $__env->stopPush(); ?><?php /**PATH /home/dhf_it/eformaksan/resources/views/backend/message/message.blade.php ENDPATH**/ ?>

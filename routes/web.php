@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Route;
 | Sıralama: auth -> genel -> locale'li frontend -> admin -> yardımcı uçlar
 */
 
-Auth::routes(['register' => true]);
+Auth::routes(['register' => false]);
 
 /*
 |--------------------------------------------------------------------------
