@@ -1,149 +1,636 @@
 @extends('frontend.layouts.master')
 
 @section('meta')
-	@if(App::getLocale() == "tr")
-		@foreach ($seo as $data)
-		<title>{{$data->kurumsal_title}}</title>
-		<meta name="title" content="{{$data->kurumsal_title}}">
-		<meta name="description" content="{{$data->kurumsal_description}}">
-		
-		<meta property="fb:app_id" content="381881550781665">
-		<meta property="og:url" content="{{route('kurumsal')}}">
-		<meta property="og:title" content="{{$data->kurumsal_title}}">
-		<meta property="og:description" content="{{$data->kurumsal_description}}">
-		@endforeach
-	@elseif(App::getLocale() == "en")
-		@foreach ($seo_en as $data_en)<title>{{$data_en->kurumsal_title_en}}</title>
-		<meta name="title" content="{{$data_en->kurumsal_title_en}}">
-		<meta name="description" content="{{$data_en->kurumsal_description_en}}">
-		
-		<meta property="fb:app_id" content="381881550781665">
-		<meta property="og:url" content="{{route('corporate')}}">
-		<meta property="og:title" content="{{$data_en->kurumsal_title_en}}">
-		<meta property="og:description" content="{{$data_en->kurumsal_description_en}}">
-		@endforeach
-	@elseif(App::getLocale() == "ru")
-		@foreach ($seo_ru as $data_ru)<title>{{$data_ru->kurumsal_title_ru}}</title>
-		<meta name="title" content="{{$data_ru->kurumsal_title_ru}}">
-		<meta name="description" content="{{$data_ru->kurumsal_description_ru}}">
-		{{-- Sosyal Medya --}}
-		<meta property="fb:app_id" content="381881550781665">
-		<meta property="og:url" content="{{route('corporate-ru')}}">
-		<meta property="og:title" content="{{$data_ru->kurumsal_title_ru}}">
-		<meta property="og:description" content="{{$data_ru->kurumsal_description_ru}}">
-		@endforeach	
-	@elseif(App::getLocale() == "ar")
-		@foreach ($seo_ar as $data_ar)<title>{{$data_ar->kurumsal_title_ar}}</title>
-		<meta name="title" content="{{$data_ar->kurumsal_title_ar}}">
-		<meta name="description" content="{{$data_ar->kurumsal_description_ar}}">
-		{{-- Sosyal Medya --}}
-		<meta property="fb:app_id" content="381881550781665">
-		<meta property="og:url" content="{{route('corporate-ar')}}">
-		<meta property="og:title" content="{{$data_ar->kurumsal_title_ar}}">
-		<meta property="og:description" content="{{$data_ar->kurumsal_description_ar}}">
-		@endforeach
-	@endif	
-		<meta name="content-language" content="{{App::getLocale()}}"/>
-		<meta name="robots" content="all,index,follow" />
-        <meta name="googlebot" content="all,index,follow" />
-        <meta name="msnbot" content="all,index,follow" />
-        <meta name="Slurp" content="all,index,follow" />
-		<meta name="google-site-verification" content="">
-		<meta name="author" content="Efor Makina">
-		<meta name='copyright' content='©2022 @lang('anasayfa.copyright')' />
-		@php
-            $canonicalRoutes = ['tr' => 'kurumsal', 'en' => 'corporate', 'ru' => 'corporate-ru', 'ar' => 'corporate-ar'];
-        @endphp
-        <link rel="canonical" href="{{ route($canonicalRoutes[App::getLocale()]) }}"/>
-		<link rel="alternate" hreflang="tr" href="{{route('kurumsal', ['locale' => 'tr'])}}" />
-        <link rel="alternate" hreflang="x-default" href="{{route('kurumsal', ['locale' => 'tr'])}}" />
-        <link rel="alternate" hreflang="en" href="{{route('corporate', ['locale' => 'en'])}}" />
-        <link rel="alternate" hreflang="ru" href="{{route('corporate-ru', ['locale' => 'ru'])}}" />
-        <link rel="alternate" hreflang="ar" href="{{route('corporate-ar', ['locale' => 'ar'])}}" />
+    @php
+        $seoData = $seo->first();
+        $pageTitle = $seoData->kurumsal_title ?? __('anasayfa.kurumsal') . ' | Efor Makina';
+        $pageDescription = $seoData->kurumsal_description ?? __('kurumsal.aciklama');
+        $pageUrl = route('kurumsal');
+        $ogImage = asset('frontend/images/kurumsal/kurumsal-bg-2.webp');
+    @endphp
+
+    <title>{{ $pageTitle }}</title>
+    <meta name="title" content="{{ $pageTitle }}">
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="Efor Makina">
+    <meta name="copyright" content="©{{ date('Y') }} {{ __('anasayfa.copyright') }}" />
+    <link rel="canonical" href="{{ $pageUrl }}" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="fb:app_id" content="381881550781665">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Efor Makina">
+    <meta property="og:locale" content="{{ str_replace('-', '_', App::getLocale()) }}">
+    <meta property="og:url" content="{{ $pageUrl }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ __('anasayfa.kurumsal') }}">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ $pageUrl }}">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@graph": [
+            {
+                "@@type": "AboutPage",
+                "@@id": "{{ $pageUrl }}#webpage",
+                "url": "{{ $pageUrl }}",
+                "name": {!! json_encode($pageTitle, JSON_UNESCAPED_UNICODE) !!},
+                "description": {!! json_encode($pageDescription, JSON_UNESCAPED_UNICODE) !!},
+                "inLanguage": "{{ App::getLocale() }}",
+                "primaryImageOfPage": {
+                    "@@type": "ImageObject",
+                    "url": "{{ $ogImage }}"
+                }
+            },
+            {
+                "@@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@@type": "ListItem",
+                        "position": 1,
+                        "name": {!! json_encode(__('anasayfa.anasayfa'), JSON_UNESCAPED_UNICODE) !!},
+                        "item": "{{ route('home') }}"
+                    },
+                    {
+                        "@@type": "ListItem",
+                        "position": 2,
+                        "name": {!! json_encode(__('anasayfa.kurumsal'), JSON_UNESCAPED_UNICODE) !!},
+                        "item": "{{ $pageUrl }}"
+                    }
+                ]
+            },
+            {
+                "@@type": "VideoObject",
+                "name": {!! json_encode(__('kurumsal.videobaslik-üst') . ' - ' . __('kurumsal.videobaslik-alt'), JSON_UNESCAPED_UNICODE) !!},
+                "description": {!! json_encode($pageDescription, JSON_UNESCAPED_UNICODE) !!},
+                "thumbnailUrl": "{{ asset('frontend/images/kurumsal/video.webp') }}",
+                "embedUrl": "https://www.youtube.com/embed/a3v2DX-4buQ"
+            }
+        ]
+    }
+    </script>
 @endsection
 
 @section('css')
-	<link rel="stylesheet" href="{{asset('frontend/css/destek.css')}}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/destek.css') }}">
+    <style>
+        :root {
+            --efor-primary: #d61c22;
+            --efor-dark: #0f172a;
+            --efor-slate: #475569;
+            --efor-surface: #f8fafc;
+            --efor-border: #e2e8f0;
+        }
+
+        /* 1. Modern Hero Alanı */
+        .efor-hero {
+            position: relative;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            padding: 170px 15px 95px;
+            overflow: hidden;
+        }
+
+        .efor-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.55) 100%);
+            z-index: 1;
+        }
+
+        .efor-hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 760px;
+            text-align: center;
+        }
+
+        .efor-hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(6px);
+            color: #f8fafc;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .efor-hero-title {
+            color: #ffffff;
+            font-size: clamp(2rem, 4vw, 3.1rem);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        /* 2. Şık Breadcrumb Şeridi */
+        .efor-breadcrumb-bar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--efor-border);
+            padding: 14px 0;
+            font-size: 0.88rem;
+        }
+
+        .efor-breadcrumb-bar a {
+            color: var(--efor-slate);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .efor-breadcrumb-bar a:hover {
+            color: var(--efor-primary);
+            text-decoration: none;
+        }
+
+        .efor-breadcrumb-current {
+            color: var(--efor-dark);
+            font-weight: 600;
+        }
+
+        /* 3. Ana Kurumsal Hikaye (Split Layout) */
+        .efor-about-section {
+            padding: 95px 0;
+            background-color: #ffffff;
+        }
+
+        .efor-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--efor-primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .efor-eyebrow::before {
+            content: "";
+            width: 28px;
+            height: 2px;
+            background: var(--efor-primary);
+            display: inline-block;
+        }
+
+        .efor-section-title {
+            color: var(--efor-dark);
+            font-size: clamp(1.75rem, 3vw, 2.4rem);
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 24px;
+        }
+
+        .efor-lead-text {
+            color: var(--efor-slate);
+            font-size: 1.05rem;
+            line-height: 1.9;
+            margin-bottom: 32px;
+        }
+
+        .efor-visual-frame {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 50px rgba(15, 23, 42, 0.12);
+        }
+
+        .efor-visual-frame img {
+            width: 100%;
+            height: 440px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .efor-visual-frame:hover img {
+            transform: scale(1.03);
+        }
+
+        .efor-floating-badge {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            right: 24px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 18px 22px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        /* 4. Rakamlarla Güven & Değer Kartları */
+        .efor-pillars-section {
+            padding: 80px 0 95px;
+            background: var(--efor-surface);
+            border-top: 1px solid var(--efor-border);
+        }
+
+        .efor-pillar-card {
+            background: #ffffff;
+            border: 1px solid var(--efor-border);
+            border-radius: 16px;
+            padding: 32px 26px;
+            height: 100%;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .efor-pillar-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.07);
+            border-color: rgba(214, 28, 34, 0.25);
+        }
+
+        .efor-pillar-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: rgba(214, 28, 34, 0.08);
+            color: var(--efor-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 20px;
+        }
+
+        .efor-pillar-title {
+            color: var(--efor-dark);
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .efor-pillar-desc {
+            color: var(--efor-slate);
+            font-size: 0.94rem;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* 5. Sinematik Video Alanı */
+        .efor-video-banner {
+            position: relative;
+            min-height: 520px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            padding: 150px 15px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .efor-video-banner::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.62) 0%, rgba(15, 23, 42, 0.88) 100%);
+            z-index: 1;
+        }
+
+        #modal-video-01 .modal-dialog {
+            max-width: 960px !important;
+            width: 92% !important;
+            margin: 1.75rem auto !important;
+        }
+
+        #modal-video-01 .modal-content {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            width: 100% !important;
+        }
+
+        .efor-video-inner {
+            position: relative;
+            z-index: 2;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .efor-video-sub {
+            display: block;
+            color: #f87171;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .efor-video-heading {
+            color: #ffffff;
+            font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+            font-weight: 700;
+            margin-bottom: 36px;
+        }
+
+        .efor-play-trigger {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: var(--efor-primary);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+            box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.14);
+        }
+
+        .efor-play-trigger:hover {
+            transform: scale(1.08);
+            background: var(--efor-primary);
+            color: #ffffff;
+            box-shadow: 0 0 0 22px rgba(214, 28, 34, 0.22);
+        }
+
+        /* CTA Butonları */
+        .efor-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--efor-primary);
+            color: #ffffff !important;
+            padding: 13px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            text-decoration: none !important;
+        }
+
+        .efor-btn-primary:hover {
+            background: #b5151a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(214, 28, 34, 0.28);
+        }
+
+        .efor-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            color: var(--efor-dark) !important;
+            border: 1.5px solid var(--efor-border);
+            padding: 12px 26px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            text-decoration: none !important;
+        }
+
+        .efor-btn-outline:hover {
+            border-color: var(--efor-dark);
+            background: var(--efor-surface);
+        }
+
+        /* Video Modal */
+        .video-aspect-box {
+            position: relative !important;
+            display: block !important;
+            width: 100% !important;
+            padding-top: 56.25% !important; /* 16:9 Geniş Ekran Oranı */
+            height: 0 !important;
+            overflow: hidden !important;
+            border-radius: 16px !important;
+            background: #000000 !important;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75) !important;
+        }
+
+        .video-aspect-box iframe {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-width: 100% !important;
+            min-height: 100% !important;
+            border: 0 !important;
+            display: block !important;
+        }
+
+        @media (max-width: 991px) {
+            .efor-visual-frame img {
+                height: 340px;
+            }
+            .efor-video-banner {
+                background-attachment: scroll;
+            }
+        }
+    </style>
 @endsection
 
 @section('main-content')
-		<!-- Sayfa Başlığı -->
-		<section class="bg-title-page flex-c-m p-t-160 p-b-80 p-l-15 p-r-15" style="background-image: url({{asset('frontend/images/kurumsal/kurumsal-bg-2.webp')}});">
-			<h2 class="tit6 t-center">
-			@lang('anasayfa.kurumsal')
-			</h2>
-		</section>
+    <!-- Modern Hero Banner -->
+    <header class="efor-hero"
+        style="background-image: url({{ asset('frontend/images/kurumsal/kurumsal-bg-2.webp') }});">
+        <div class="efor-hero-content">
+            <span class="efor-hero-badge">EFOR MAKİNA</span>
+            <h1 class="efor-hero-title">
+                {{ __('anasayfa.kurumsal') }}
+            </h1>
+        </div>
+    </header>
 
-		<section class="bg2-pattern">
-			<div class="bread-crumb bo5-b p-t-17 p-b-17">
-				<div class="container">
-					<a href="{{Route('home')}}" class="txt27">
-					@lang('anasayfa.anasayfa')
-					</a>
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="efor-breadcrumb-bar">
+        <div class="container d-flex align-items-center">
+            <a href="{{ route('home') }}">{{ __('anasayfa.anasayfa') }}</a>
+            <span class="mx-2 text-muted" aria-hidden="true">/</span>
+            <span class="efor-breadcrumb-current" aria-current="page">{{ __('anasayfa.kurumsal') }}</span>
+        </div>
+    </nav>
 
-					<span class="txt29 m-l-10 m-r-10">/</span>
+    <main id="kurumsal-icerik">
+        <!-- 1. Kurumsal Hikaye & Vizyon (2 Sütunlu Modern Düzen) -->
+        <section class="efor-about-section" aria-labelledby="kurumsal-ana-baslik">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-6 mb-5 mb-lg-0 pr-lg-5">
+                        <span class="efor-eyebrow">
+                            {{ __('kurumsal.baslik-üst') }}
+                        </span>
 
-					<span class="txt29">
-					@lang('anasayfa.kurumsal')
-					</span>
-				</div>
-			</div>
-		</section>
+                        <h2 id="kurumsal-ana-baslik" class="efor-section-title">
+                            {{ __('kurumsal.baslik-alt') }}
+                        </h2>
 
-         <!--=========== İÇERİK ALANI BAŞLANGIÇ ==========-->
-		 <section class="bg2-pattern p-t-116 p-b-110 t-center p-l-15 p-r-15">
-			<span class="tit2 t-center">
-				@lang('kurumsal.baslik-üst')
-			</span>
+                        <p class="efor-lead-text">
+                            {{ __('kurumsal.aciklama') }}
+                        </p>
 
-			<h3 class="tit3 t-center m-b-35 m-t-5">
-				@lang('kurumsal.baslik-alt')
-			</h3>
+                        <div class="d-flex flex-wrap" style="gap: 14px;">
+                            <a href="{{ route('urunler') }}" class="efor-btn-primary">
+                                <span>{{ __('anasayfa.urunler') }}</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                            <a href="{{ route('iletisim') }}" class="efor-btn-outline">
+                                <span>{{ __('anasayfa.iletisim') }}</span>
+                            </a>
+                        </div>
+                    </div>
 
-			<p class="t-center size32 m-l-r-auto">
-				@lang('kurumsal.aciklama')
-			</p>
-		</section>
+                    <div class="col-lg-6">
+                        <div class="efor-visual-frame">
+                            <img src="{{ asset('frontend/images/kurumsal/kurumsal-bg-2.webp') }}"
+                                 alt="{{ __('kurumsal.baslik-alt') }}"
+                                 loading="lazy">
+                            <div class="efor-floating-badge">
+                                <div>
+                                    <div class="font-weight-bold" style="font-size: 1rem;">Efor Makina</div>
+                                    <small style="color: #cbd5e1;">Yüksek Mühendislik & Endüstriyel Çözümler</small>
+                                </div>
+                                <span style="background: var(--efor-primary); padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;">
+                                    ISO Kalite
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-		<!-- Video -->
-		<section class="section-video parallax100" style="background-image: url({{asset('frontend/images/kurumsal/video.webp')}});">
-			<div class="content-video t-center p-t-225 p-b-250">
-				<span class="tit2 p-l-15 p-r-15">
-					@lang('kurumsal.videobaslik-üst')
-				</span>
+        <!-- 2. Üretim Gücü & Temel Değerler Kartları -->
+        <section class="efor-pillars-section" aria-label="Kurumsal Değerlerimiz">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <div class="efor-pillar-card">
+                            <div class="efor-pillar-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h3 class="efor-pillar-title">Modern Üretim Teknolojisi</h3>
+                            <p class="efor-pillar-desc">
+                                Yüksek hassasiyetli mühendislik standartları ve yenilikçi Ar-Ge altyapısıyla uzun ömürlü makine çözümleri üretiyoruz.
+                            </p>
+                        </div>
+                    </div>
 
-				<h3 class="tit4 t-center p-l-15 p-r-15 p-t-3">
-					@lang('kurumsal.videobaslik-alt')
-				</h3>
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <div class="efor-pillar-card">
+                            <div class="efor-pillar-icon">
+                                <i class="fas fa-globe-europe"></i>
+                            </div>
+                            <h3 class="efor-pillar-title">Küresel İhracat Ağı</h3>
+                            <p class="efor-pillar-desc">
+                                Denizli'deki üretim tesisimizden dünyanın dört bir yanındaki iş ortaklarımıza anahtar teslim kurulum ve destek sağlıyoruz.
+                            </p>
+                        </div>
+                    </div>
 
-				<div class="btn-play ab-center size16 hov-pointer m-l-r-auto m-t-43 m-b-33" data-toggle="modal" data-target="#modal-video-01">
-					<div class="flex-c-m sizefull bo-cir bgwhite color1 hov1 trans-0-4">
-						<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="-1 0 24 24" fill="none">
-                            <rect width="24" height="24" fill="white"/>
-                            <path fill-rule="evenodd" clip-rule="evenodd" d="M3 5.49686C3 3.17662 5.52116 1.73465 7.52106 2.91106L18.5764 9.41423C20.5484 10.5742 20.5484 13.4259 18.5764 14.5858L7.52106 21.089C5.52116 22.2654 3 20.8234 3 18.5032V5.49686Z" fill="#323232"/>
-                        </svg>
-					</div>
-				</div>
-			</div>
-		</section>
-         <!--=========== İÇERİK ALANI SON ================-->
+                    <div class="col-md-4">
+                        <div class="efor-pillar-card">
+                            <div class="efor-pillar-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <h3 class="efor-pillar-title">Kesintisiz Teknik Destek</h3>
+                            <p class="efor-pillar-desc">
+                                Satış sonrası servis, yedek parça tedariği ve uzman teknik kadromuzla üretim süreçlerinizin her aşamasında yanınızdayız.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
+        <!-- 3. Tanıtım Videosu Alanı -->
+        <section class="efor-video-banner"
+            style="background-image: url({{ asset('frontend/images/kurumsal/video.webp') }});"
+            aria-labelledby="video-baslik">
+            <div class="efor-video-inner">
+                <span class="efor-video-sub">
+                    {{ __('kurumsal.videobaslik-üst') }}
+                </span>
 
-    	<!-- Modal Video 01-->
-    	<div class="modal fade" id="modal-video-01" tabindex="-1" role="dialog" aria-hidden="true">
-    
-    		<div class="modal-dialog" role="document" data-dismiss="modal">
-    			<div class="close-mo-video-01 trans-0-4" data-dismiss="modal" aria-label="Close">&times;</div>
-    
-    			<div class="wrap-video-mo-01">
-    				<div class="video-mo-01">
-    					<iframe src="https://www.youtube.com/embed/a3v2DX-4buQ?si=8h7ma9ZhPym5irh3" allowfullscreen></iframe>
-    				</div>
-    			</div>
-    		</div>
-    	</div>
-		<!-- /Video Modalı Son-->
+                <h2 id="video-baslik" class="efor-video-heading">
+                    {{ __('kurumsal.videobaslik-alt') }}
+                </h2>
+
+                <button type="button"
+                    class="efor-play-trigger"
+                    data-toggle="modal"
+                    data-target="#modal-video-01"
+                    data-video-src="https://www.youtube.com/embed/a3v2DX-4buQ?autoplay=1&rel=0"
+                    aria-label="{{ __('kurumsal.videobaslik-alt') }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="-1 0 24 24"
+                        fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M3 5.49686C3 3.17662 5.52116 1.73465 7.52106 2.91106L18.5764 9.41423C20.5484 10.5742 20.5484 13.4259 18.5764 14.5858L7.52106 21.089C5.52116 22.2654 3 20.8234 3 18.5032V5.49686Z" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Video Modal -->
+    <div class="modal fade" id="modal-video-01" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content bg-transparent border-0">
+                <div class="d-flex justify-content-end mb-2">
+                    <button type="button" class="btn btn-light btn-sm rounded-pill px-3 font-weight-bold" data-dismiss="modal" aria-label="Kapat">
+                        &times; Kapat
+                    </button>
+                </div>
+                <div class="video-aspect-box">
+                    <iframe id="corporate-youtube-iframe" src="" title="{{ __('kurumsal.videobaslik-alt') }}"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var videoModal = $('#modal-video-01');
+            var iframe = document.getElementById('corporate-youtube-iframe');
+            var playBtn = document.querySelector('[data-target="#modal-video-01"]');
+
+            if (videoModal.length && iframe && playBtn) {
+                videoModal.on('show.bs.modal', function() {
+                    iframe.src = playBtn.getAttribute('data-video-src');
+                });
+
+                videoModal.on('hidden.bs.modal', function() {
+                    iframe.src = '';
+                });
+            }
+        });
+    </script>
 @endpush
