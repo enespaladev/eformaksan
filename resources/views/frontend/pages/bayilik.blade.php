@@ -1,218 +1,494 @@
 @extends('frontend.layouts.master')
 
 @section('meta')
-	<meta charset="utf-8">
+    @php
+        $locale = App::getLocale();
+        $seoData = $seo instanceof \Illuminate\Support\Collection ? $seo->first() : $seo;
+
+        // Dile göre veritabanı sütun ve rota eşleştirmesi
+        $titleField   = $locale === 'tr' ? 'bayilik_title'       : "bayilik_title_{$locale}";
+        $descField    = $locale === 'tr' ? 'bayilik_description' : "bayilik_description_{$locale}";
+        $keywordField = $locale === 'tr' ? 'bayilik_keywords'    : "bayilik_keywords_{$locale}";
+
+        $routes = [
+            'tr' => 'bayilik',
+            'en' => 'dealership',
+            'ru' => 'dealership-ru',
+            'ar' => 'dealership-ar',
+        ];
+
+        $currentRoute = isset($routes[$locale]) ? route($routes[$locale]) : url()->current();
+        $pageTitle    = $seoData->$titleField ?? __('bayilik.title');
+        $pageDesc     = $seoData->$descField ?? '';
+        $pageKeywords = $seoData->$keywordField ?? '';
+    @endphp
+
+    <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-	@if(App::getLocale() == "tr")
-		@foreach ($seo as $data)
-		<title>{{$data->bayilik_title}}</title>			
-			<meta name="title" content="{{$data->bayilik_title}}">
-			<meta name="description" content="{{$data->bayilik_description}}">
-			<meta name="keywords" content="{{$data->bayilik_keywords}}">
-			{{-- Sosyal Medya --}}
-			<meta property="fb:app_id" content="381881550781665">
-			{{-- <meta property="og:url" content="{{route('bayilik')}}"> --}}
-			<meta property="og:title" content="{{$data->bayilik_title}}">
-			<meta property="og:description" content="{{$data->bayilik_description}}">
-			<meta property="og:site_name" content="{{$data->bayilik_title}}">
-		@endforeach
-	@elseif(App::getLocale() == "en")
-		@foreach ($seo_en as $data_en)
-		<title>{{$data_en->bayilik_title_en}}</title>
-			<meta name="title" content="{{$data_en->bayilik_title_en}}">
-			<meta name="description" content="{{$data_en->bayilik_description_en}}">
-			<meta name="keywords" content="{{$data_en->bayilik_keywords_en}}">
-			{{-- Sosyal Medya --}}
-			<meta property="fb:app_id" content="381881550781665">
-			<meta property="og:url" content="{{route('dealership')}}">
-			<meta property="og:title" content="{{$data_en->bayilik_title_en}}">
-			<meta property="og:description" content="{{$data_en->bayilik_description_en}}">
-			<meta property="og:site_name" content="{{$data_en->bayilik_title_en}}">
-		@endforeach	
-	@elseif(App::getLocale() == "ru")
-		@foreach ($seo_ru as $data_ru)
-		<title>{{$data_ru->bayilik_title_ru}}</title>
-			<meta name="title" content="{{$data_ru->bayilik_title_ru}}">
-			<meta name="description" content="{{$data_ru->bayilik_description_ru}}">
-			<meta name="keywords" content="{{$data_ru->bayilik_keywords_ru}}">
-			{{-- Sosyal Medya --}}
-			<meta property="fb:app_id" content="381881550781665">
-			<meta property="og:url" content="{{route('dealership-ru')}}">
-			<meta property="og:title" content="{{$data_ru->bayilik_title_ru}}">
-			<meta property="og:description" content="{{$data_ru->bayilik_description_ru}}">
-			<meta property="og:site_name" content="{{$data_ru->bayilik_title_ru}}">
-		@endforeach	
-	@elseif(App::getLocale() == "ar")
-		@foreach ($seo_ar as $data_ar)
-		<title>{{$data_ar->bayilik_title_ar}}</title>
-			<meta name="title" content="{{$data_ar->bayilik_title_ar}}">
-			<meta name="description" content="{{$data_ar->bayilik_description_ar}}">
-			<meta name="keywords" content="{{$data_ar->bayilik_keywords_ar}}">
-			{{-- Sosyal Medya --}}
-			<meta property="fb:app_id" content="381881550781665">
-			<meta property="og:url" content="{{route('dealership-ar')}}">
-			<meta property="og:title" content="{{$data_ar->bayilik_title_ar}}">
-			<meta property="og:description" content="{{$data_ar->bayilik_description_ar}}">
-			<meta property="og:site_name" content="{{$data_ar->bayilik_title_ar}}">
-		@endforeach
-	@endif	
-		<meta name="content-language" content="{{App::getLocale()}}"/>
-		<meta name="robots" content="all,index,follow" />
-		<meta name="googlebot" content="all,index,follow" />
-		<meta name="msnbot" content="all,index,follow" />
-		<meta name="Slurp" content="all,index,follow" />
-		<meta name="google-site-verification" content="">
-		<meta name="author" content="Efor Makina">
-		<meta name='copyright' content='©2022 @lang('anasayfa.copyright')' />
-		<link rel="canonical" href="{{route('dealership')}}"/>
-		<link rel="alternate" hreflang="x-default" href="{{route('dealership')}}" />
-			<link rel="alternate" hreflang="tr" href="{{route('bayilik')}}" />
-			<link rel="alternate" hreflang="ru" href="{{route('dealership-ru')}}" />
-			<link rel="alternate" hreflang="ar" href="{{route('dealership-ar')}}" />
+    <title>{{ $pageTitle }}</title>
+    <meta name="title" content="{{ $pageTitle }}">
+    <meta name="description" content="{{ $pageDesc }}">
+    @if(!empty($pageKeywords))
+        <meta name="keywords" content="{{ $pageKeywords }}">
+    @endif
+    <link rel="canonical" href="{{ $currentRoute }}" />
+
+    {{-- Sosyal Medya (Open Graph) --}}
+    <meta property="fb:app_id" content="381881550781665">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ $currentRoute }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDesc }}">
+    <meta property="og:site_name" content="Efor Makina">
+
+    {{-- Arama Motoru ve Dil Yönergeleri --}}
+    <meta name="content-language" content="{{ $locale }}" />
+    <meta name="robots" content="index, follow, all" />
+    <meta name="googlebot" content="index, follow, all" />
+    <meta name="author" content="Efor Makina">
+    <meta name="copyright" content="©{{ date('Y') }} @lang('anasayfa.copyright')" />
+
+    {{-- Çoklu Dil (Hreflang) Etiketleri --}}
+    <link rel="alternate" hreflang="x-default" href="{{ route('dealership') }}" />
+    <link rel="alternate" hreflang="tr" href="{{ route('bayilik') }}" />
+    <link rel="alternate" hreflang="en" href="{{ route('dealership') }}" />
+    <link rel="alternate" hreflang="ru" href="{{ route('dealership-ru') }}" />
+    <link rel="alternate" hreflang="ar" href="{{ route('dealership-ar') }}" />
 @endsection
 
-
 @section('css')
-    <link rel="stylesheet" href="{{asset('frontend/css/destek.css')}}">	
-    <link rel="stylesheet" href="{{asset('frontend/build/css/intlTelInput.css?newcache01')}}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/destek.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/build/css/intlTelInput.css?newcache01') }}">
+    <style>
+        :root {
+            --efor-primary: #d9232e;
+            --efor-primary-hover: #b91c26;
+            --efor-dark: #1e293b;
+            --efor-muted: #64748b;
+            --efor-bg: #f8fafc;
+            --efor-border: #e2e8f0;
+        }
+
+        .modern-dealership-page {
+            background-color: var(--efor-bg);
+            padding-top: 95px;
+            padding-bottom: 95px;
+        }
+
+        /* Breadcrumb */
+        .modern-breadcrumb {
+            background: #ffffff;
+            border-bottom: 1px solid var(--efor-border);
+            padding: 14px 0;
+            margin-bottom: 50px;
+            font-size: 0.9rem;
+        }
+
+        .modern-breadcrumb a {
+            color: var(--efor-muted);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .modern-breadcrumb a:hover {
+            color: var(--efor-primary);
+        }
+
+        .modern-breadcrumb .sep {
+            margin: 0 10px;
+            color: #cbd5e1;
+        }
+
+        .modern-breadcrumb .current {
+            color: var(--efor-dark);
+            font-weight: 600;
+        }
+
+        /* Sayfa Üst Başlık */
+        .modern-page-header {
+            text-align: center;
+            max-width: 780px;
+            margin: 0 auto 50px;
+        }
+
+        .modern-page-header h1 {
+            font-size: clamp(1.85rem, 3vw, 2.5rem);
+            font-weight: 700;
+            color: var(--efor-dark);
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+            line-height: 1.25;
+        }
+
+        .modern-header-divider {
+            width: 64px;
+            height: 4px;
+            background: var(--efor-primary);
+            margin: 0 auto 20px;
+            border-radius: 99px;
+        }
+
+        .modern-page-desc {
+            color: var(--efor-muted);
+            font-size: 1.02rem;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Ana Kart (Sol Görsel + Sağ Form) */
+        .modern-dealership-card {
+            background: #ffffff;
+            border: 1px solid var(--efor-border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px -15px rgba(15, 23, 42, 0.08);
+            display: grid;
+            grid-template-columns: 38% 62%;
+        }
+
+        @media (max-width: 991px) {
+            .modern-dealership-card {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sol Görsel / Marka Paneli */
+        .modern-dealership-aside {
+            position: relative;
+            background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+            padding: 40px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .modern-dealership-aside::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 240px;
+            height: 240px;
+            background: radial-gradient(circle, rgba(217, 35, 46, 0.35) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .modern-aside-img-box {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 310px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #ffffff;
+        }
+
+        .modern-aside-img-box img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .modern-aside-img-box:hover img {
+            transform: scale(1.04);
+        }
+
+        .modern-aside-badge {
+            position: relative;
+            z-index: 1;
+            margin-top: 26px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        .modern-aside-badge span.dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--efor-primary);
+        }
+
+        /* Sağ Form Alanı */
+        .modern-dealership-form-wrap {
+            padding: 46px 48px;
+            text-align: {{ $locale === 'ar' ? 'right' : 'left' }};
+        }
+
+        @media (max-width: 575px) {
+            .modern-dealership-form-wrap {
+                padding: 30px 22px;
+            }
+        }
+
+        .modern-form-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--efor-dark);
+            margin-bottom: 28px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .modern-field-group {
+            margin-bottom: 22px;
+        }
+
+        .modern-field-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--efor-dark);
+            margin-bottom: 8px;
+        }
+
+        .modern-input,
+        .modern-select,
+        .modern-textarea {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            font-size: 0.95rem;
+            color: var(--efor-dark);
+            background-color: #f8fafc;
+            border: 1.5px solid var(--efor-border);
+            border-radius: 10px;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            outline: none;
+        }
+
+        .modern-textarea {
+            height: auto;
+            min-height: 120px;
+            padding: 14px 16px;
+            resize: vertical;
+        }
+
+        .modern-input:focus,
+        .modern-select:focus,
+        .modern-textarea:focus {
+            background-color: #ffffff;
+            border-color: var(--efor-primary);
+            box-shadow: 0 0 0 4px rgba(217, 35, 46, 0.1);
+        }
+
+        /* intlTelInput Uyum Ayarı */
+        .modern-field-group .iti {
+            width: 100%;
+            display: block;
+        }
+
+        .modern-field-group .iti input {
+            width: 100%;
+            height: 48px;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            border: 1.5px solid var(--efor-border);
+            font-size: 0.95rem;
+            color: var(--efor-dark);
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .modern-field-group .iti input:focus {
+            background-color: #ffffff;
+            border-color: var(--efor-primary);
+            box-shadow: 0 0 0 4px rgba(217, 35, 46, 0.1);
+        }
+
+        /* Select2 varsa görünüm uyumu */
+        .modern-field-group .select2-container {
+            width: 100% !important;
+        }
+
+        .modern-field-group .select2-container--default .select2-selection--single {
+            height: 48px;
+            background-color: #f8fafc;
+            border: 1.5px solid var(--efor-border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        .modern-field-group .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 46px;
+        }
+
+        /* Gönder Butonu */
+        .modern-submit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background-color: var(--efor-primary);
+            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 600;
+            padding: 14px 34px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -6px rgba(217, 35, 46, 0.55);
+            transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+        }
+
+        .modern-submit-btn:hover:not(:disabled) {
+            background-color: var(--efor-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(217, 35, 46, 0.65);
+        }
+
+        .modern-submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    </style>
 @endsection
 
 @section('main-content')
 
 @include('sweetalert::alert')
+
+@php
+    $locale = App::getLocale();
+    $settingData = DB::table('settings')->first();
+    $descColumn = $locale === 'tr' ? 'bayilik_aciklama' : "bayilik_aciklama_{$locale}";
+    $dealershipDesc = $settingData->$descColumn ?? ($settingData->bayilik_aciklama ?? '');
+@endphp
+
 <!--=========== İÇERİK BAŞLANGIÇ ==========-->
-<section class="section-dealership bg1-pattern m-t-100 p-b-113">  
-    <div class="bread-crumb bo5-b p-t-17 p-b-17">
-		<div class="container">
-			<a href="{{ route('home') }}" class="txt27">@lang('anasayfa.anasayfa')</a>
-			<span class="txt29 m-l-10 m-r-10">/</span>
-            <span class="txt29">@lang('bayilik.title')</span>
+<section class="modern-dealership-page">
+
+    {{-- Breadcrumb --}}
+    <nav class="modern-breadcrumb" aria-label="Breadcrumb">
+        <div class="container">
+            <a href="{{ route('home') }}">@lang('anasayfa.anasayfa')</a>
+            <span class="sep">/</span>
+            <span class="current">@lang('bayilik.title')</span>
         </div>
-    </div>
-        
-	<div class="container p-t-18 p-b-18">
-        <div class="row justify-content-center">
-			
-			<div class="col-md-12 text-center mb-5">
-				<h2>@lang('bayilik.title')</h2>
-                @php 
-                    $settings = DB::table('settings')->get();
-                @endphp
-                <p class="c-black">
-                    @foreach($settings as $data)
-                        @if(App::getLocale()=="tr")
-                            {{$data->bayilik_aciklama}}
-                        @elseif(App::getLocale()=="en")
-                            {{$data->bayilik_aciklama_en}}
-                        @elseif(App::getLocale()=="ru")
-                            {{$data->bayilik_aciklama_ru}}
-                        @elseif(App::getLocale()=="ar")
-                            {{$data->bayilik_aciklama_ar}}
-                        @endif
-                    @endforeach
-				</p>
-			</div>
+    </nav>
 
-			<div class="row no-gutters">
-				<div class="col-lg-8 col-md-7 order-md-last d-flex align-items-stretch">
-					<div class="contact-wrap w-100 p-md-5 p-4">
-						<h3 class="mb-4">@lang('bayilik.form-baslik')</h3>
-                        <div id="form-message-warning" class="mb-4"></div>
-						<form class="contactForm" id="bayilik-form" method="post" action="{{ route('bayilik.store') }}" enctype="multipart/form-data">
-							{!! csrf_field() !!}
-							
-							<div class="row">
-								<div class="col-md-6">
-									<div class="form-group">
-										<label class="label" for="name">@lang('bayilik.ad-soyad')</label>
-										<div class="wrap-inputname size12 bo2 bo-rad-10 m-t-3 m-b-23">
-                                            <input type="text" class="bo-rad-10 sizefull txt10 p-l-20" name="ad_soyad" id="ad_soyad" placeholder="@lang('bayilik.ad-soyad')">
-                                        </div>
-									</div>
-								</div>
-										
-								<div class="col-md-6">
-									<div class="form-group">
-										<label class="label" for="email">@lang('bayilik.e-posta')</label>
-										<div class="wrap-inputname size12 bo2 bo-rad-10 m-t-3 m-b-23">
-                                            <input type="email" class="bo-rad-10 sizefull txt10 p-l-20" name="e_posta" id="e_posta" placeholder="@lang('bayilik.e-posta')">
-                                        </div>
-									</div>
-								</div>
-									
-								<div class="col-md-4">
-									<div class="form-group">
-										<label class="label" for="phone">@lang('bayilik.telefon')</label>
-										<div class="wrap-inputname size12 bo2 bo-rad-10 m-t-3 m-b-23">
-                                            <input type="hidden" name="telefon" id="telefon">
-                                            <input type="tel" class="bo-rad-10 sizefull txt10 p-l-20" name="telefon2" id="telefon2" placeholder="@lang('bayilik.telefon')" required>
-                                        </div>
-									</div>
-								</div>
+    <div class="container">
 
-								<div class="col-md-4">
-									<div class="form-group">
-										<label class="label">@lang('bayilik.ülke')</label>
-										<div class="wrap-inputpeople size12 bo2 bo-rad-10 m-t-3 m-b-23">
-											<select class="selection-1" name="ulke" id="country-dd">
-												<option value="">@lang('bayilik.ulkesec')</option>
-												@foreach ($countries as $data)
-													<option value="{{ $data->id }}">
-														{{ $data->name }}
-													</option>
-												@endforeach
-											</select>
-										</div>
-									</div>
-								</div>
+        {{-- SEO Uyumlu Tekil Ana Başlık (H1) ve Açıklama --}}
+        <div class="modern-page-header">
+            <h1>@lang('bayilik.title')</h1>
+            <div class="modern-header-divider"></div>
+            @if(!empty($dealershipDesc))
+                <p class="modern-page-desc">{{ $dealershipDesc }}</p>
+            @endif
+        </div>
 
-								<div class="col-md-4">
-									<div class="form-group">
-										<label class="label">@lang('bayilik.şehir')</label>
-										<div class="wrap-inputpeople size12 bo2 bo-rad-10 m-t-3 m-b-23">
-											<select class="selection-1" name="sehir" id="state-dd"></select>
-										</div>
-									</div>
-								</div>
+        {{-- Modern Split Başvuru Kartı --}}
+        <div class="modern-dealership-card">
 
-								<div class="col-md-4">
-									<div class="form-group">
-										<label class="label">@lang('bayilik.ilçe')</label>
-										<div class="wrap-inputpeople size12 bo2 bo-rad-10 m-t-3 m-b-23">
-											<select class="selection-1" name="ilce" id="city-dd"></select>
-										</div>
-									</div>
-								</div>
-
-								<div class="col-md-12">
-									<div class="form-group">
-										<label class="label" for="#">@lang('bayilik.mesaj')</label>
-										<textarea name="message" class="bo-rad-10 size35 bo2 txt10 p-l-20 p-t-15 m-b-10 m-t-3" id="message" cols="30" rows="4" placeholder="@lang('bayilik.mesajyaz')"></textarea>
-									</div>
-								</div>
-
-								<div class="col-md-12">
-									<div class="form-group">
-										<div class="form-group">
-											<button type="submit" id="btn-submit" class="btn bg-danger c-white">@lang('iletisim.gonder')</button>
-										</div>
-									</div>
-								</div>
-							</div>
-                        </form>
-                    </div>
+            {{-- Sol Görsel Alanı --}}
+            <aside class="modern-dealership-aside">
+                <div class="modern-aside-img-box" data-tilt>
+                    <img src="{{ asset('frontend/images/bayilik/dealership.webp') }}" alt="@lang('bayilik.title')" loading="lazy">
                 </div>
-
-                <div class="col-lg-4 col-md-5 d-flex align-items-stretch">
-                    <div class="info-wrap bg-danger w-100 p-md-5 p-4">
-						<div class="contact1-pic" data-tilt>
-							<img src="{{ asset('frontend/images/bayilik/dealership.webp') }}" alt="IMG">
-						</div>
-                    </div>
+                <div class="modern-aside-badge">
+                    <span class="dot"></span>
+                    <span>Efor Makina Global</span>
                 </div>
+            </aside>
 
-			</div>
+            {{-- Sağ Form Alanı --}}
+            <div class="modern-dealership-form-wrap">
+                <h2 class="modern-form-title">@lang('bayilik.form-baslik')</h2>
+                <div id="form-message-warning" class="mb-3"></div>
+
+                <form class="contactForm" id="bayilik-form" method="post" action="{{ route('bayilik.store') }}" enctype="multipart/form-data">
+                    @csrf
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="modern-field-group">
+                                <label class="modern-field-label" for="ad_soyad">@lang('bayilik.ad-soyad')</label>
+                                <input type="text" class="modern-input" name="ad_soyad" id="ad_soyad" placeholder="@lang('bayilik.ad-soyad')" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="modern-field-group">
+                                <label class="modern-field-label" for="e_posta">@lang('bayilik.e-posta')</label>
+                                <input type="email" class="modern-input" name="e_posta" id="e_posta" placeholder="@lang('bayilik.e-posta')" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="modern-field-group">
+                                <label class="modern-field-label" for="telefon2">@lang('bayilik.telefon')</label>
+                                <input type="hidden" name="telefon" id="telefon">
+                                <input type="tel" class="modern-input" name="telefon2" id="telefon2" placeholder="@lang('bayilik.telefon')" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="modern-field-group">
+                                <label class="modern-field-label" for="country-dd">@lang('bayilik.ülke')</label>
+                                <select class="selection-1 modern-select" name="ulke" id="country-dd">
+                                    <option value="">@lang('bayilik.ulkesec')</option>
+                                    @foreach ($countries as $country)
+                                        <option value="{{ $country->id }}">{{ $country->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="modern-field-group">
+                                <label class="modern-field-label" for="state-dd">@lang('bayilik.şehir')</label>
+                                <select class="selection-1 modern-select" name="sehir" id="state-dd">
+                                    <option value="">@lang('bayilik.şehirsec')</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="modern-field-group">
+                                <label class="modern-field-label" for="city-dd">@lang('bayilik.ilçe')</label>
+                                <select class="selection-1 modern-select" name="ilce" id="city-dd">
+                                    <option value="">@lang('bayilik.ilçesec')</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="modern-field-group">
+                                <label class="modern-field-label" for="message">@lang('bayilik.mesaj')</label>
+                                <textarea name="message" class="modern-textarea" id="message" rows="4" placeholder="@lang('bayilik.mesajyaz')"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 mt-2">
+                            <button type="submit" id="btn-submit" class="modern-submit-btn">
+                                <span>@lang('iletisim.gonder')</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
         </div>
     </div>
 </section>
@@ -222,10 +498,9 @@
 @endsection
 
 @push('scripts')
-
-<script src='https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/16.0.0/js/intlTelInput.min.js'></script>
-<script src='https://cdnjs.cloudflare.com/ajax/libs/inputmask/4.0.8/jquery.inputmask.bundle.min.js'></script>
-<script src="{{asset('frontend/js/telscript.js')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/16.0.0/js/intlTelInput.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/inputmask/4.0.8/jquery.inputmask.bundle.min.js"></script>
+<script src="{{ asset('frontend/js/telscript.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
@@ -234,39 +509,38 @@
             var idCountry = this.value;
             $("#state-dd").html('');
             $.ajax({
-                url: "{{url('api/fetch-states')}}",
+                url: "{{ url('api/fetch-states') }}",
                 type: "POST",
                 data: {
                     country_id: idCountry,
-                    _token: '{{csrf_token()}}'
+                    _token: '{{ csrf_token() }}'
                 },
                 dataType: 'json',
                 success: function (result) {
                     $('#state-dd').html('<option value="">@lang('bayilik.şehirsec')</option>');
                     $.each(result.states, function (key, value) {
-                        $("#state-dd").append('<option value="' + value
-                            .id + '">' + value.name + '</option>');
+                        $("#state-dd").append('<option value="' + value.id + '">' + value.name + '</option>');
                     });
                     $('#city-dd').html('<option value="">@lang('bayilik.ilçesec')</option>');
                 }
             });
         });
+
         $('#state-dd').on('change', function () {
             var idState = this.value;
             $("#city-dd").html('');
             $.ajax({
-                url: "{{url('api/fetch-cities')}}",
+                url: "{{ url('api/fetch-cities') }}",
                 type: "POST",
                 data: {
                     state_id: idState,
-                    _token: '{{csrf_token()}}'
+                    _token: '{{ csrf_token() }}'
                 },
                 dataType: 'json',
                 success: function (res) {
                     $('#city-dd').html('<option value="">@lang('bayilik.ilçesec')</option>');
                     $.each(res.cities, function (key, value) {
-                        $("#city-dd").append('<option value="' + value
-                            .id + '">' + value.name + '</option>');
+                        $("#city-dd").append('<option value="' + value.id + '">' + value.name + '</option>');
                     });
                 }
             });
@@ -275,45 +549,43 @@
 </script>
 
 <script>
-	$('#bayilik-form').submit(function(e){
-		e.preventDefault();
+    $('#bayilik-form').submit(function (e) {
+        e.preventDefault();
 
-		$("#btn-submit").prepend('<i class="fa fa-spinner fa-spin"></i>');
-		$("#btn-submit").attr("disabled", 'disabled');
+        var $btn = $("#btn-submit");
+        $btn.prepend('<i class="fa fa-spinner fa-spin"></i>');
+        $btn.attr("disabled", "disabled");
 
-		$.ajaxSetup({
-			headers: {
-				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-			}
-		});
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
 
-		let url = $(this).attr('action');
+        let url = $(this).attr('action');
+        var data = $('#bayilik-form').serialize();
 
-		var data = $('#bayilik-form').serialize();
-		
-		$.ajax({
-			url: url,
-			type: 'POST',
-			data: data,
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: data,
+            success: function (response) {
+                if (response.code == 200) {
+                    swal.fire(response.title, response.msg, 'success');
+                    $('#bayilik-form')[0].reset();
+                } else if (response.code == 400) {
+                    swal.fire(response.title, response.msg, 'error');
+                }
 
-			success: function (response) {
-				if(response.code == 200){
-					swal.fire(response.title, response.msg, 'success');
-				}
-				else if(response.code == 400){
-					swal.fire(response.title, response.msg, 'error');
-				}
-				
-				$("#btn-submit").find(".fa-spinner").remove();
-				$("#btn-submit").removeAttr("disabled");  
-			},
-			error: function(response) {
-				swal.fire('Hata', 'Bir Hatayla Karşılaşıldı', 'error');      
-				
-				$("#btn-submit").find(".fa-spinner").remove();
-				$("#btn-submit").removeAttr("disabled");  
-			}
-		});
-	});
+                $btn.find(".fa-spinner").remove();
+                $btn.removeAttr("disabled");
+            },
+            error: function () {
+                swal.fire('Hata', 'Bir Hatayla Karşılaşıldı', 'error');
+                $btn.find(".fa-spinner").remove();
+                $btn.removeAttr("disabled");
+            }
+        });
+    });
 </script>
 @endpush

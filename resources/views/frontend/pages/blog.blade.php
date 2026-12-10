@@ -1,236 +1,598 @@
 @extends('frontend.layouts.master')
 
 @section('meta')
-@if(App::getLocale() == "tr")
-    @foreach ($seo as $data)
-    <title>{{$data->blog_title}}</title>			
-        <meta name="title" content="{{$data->blog_title}}">
-        <meta name="description" content="{{$data->blog_description}}">
-        <meta property="fb:app_id" content="381881550781665">
-        <meta property="og:url" content="{{route('blog')}}">
-        <meta property="og:title" content="{{$data->blog_title}}">
-        <meta property="og:description" content="{{$data->blog_description}}">
-    @endforeach
-@elseif(App::getLocale() == "en")
-    @foreach ($seo_en as $data_en)
-    <title>{{$data_en->blog_title_en}}</title>
-        <meta name="title" content="{{$data_en->blog_title_en}}">
-        <meta name="description" content="{{$data_en->blog_description_en}}">
-        <meta property="fb:app_id" content="381881550781665">
-        <meta property="og:url" content="{{route('blog')}}">
-        <meta property="og:title" content="{{$data_en->blog_title_en}}">
-        <meta property="og:description" content="{{$data_en->blog_description_en}}">
-    @endforeach	
-@elseif(App::getLocale() == "ru")
-    @foreach ($seo_ru as $data_ru)
-    <title>{{$data_ru->blog_title_ru}}</title>
-        <meta name="title" content="{{$data_ru->blog_title_ru}}">
-        <meta name="description" content="{{$data_ru->blog_description_ru}}">
-        <meta property="fb:app_id" content="381881550781665">
-        <meta property="og:url" content="{{route('blog-ru')}}">
-        <meta property="og:title" content="{{$data_ru->blog_title_ru}}">
-        <meta property="og:description" content="{{$data_ru->blog_description_ru}}">
-    @endforeach	
-@elseif(App::getLocale() == "ar")
-    @foreach ($seo_ar as $data_ar)
-    <title>{{$data_ar->blog_title_ar}}</title>
-        <meta name="title" content="{{$data_ar->blog_title_ar}}">
-        <meta name="description" content="{{$data_ar->blog_description_ar}}">
-        <meta property="fb:app_id" content="381881550781665">
-        <meta property="og:url" content="{{route('blog-ar')}}">
-        <meta property="og:title" content="{{$data_ar->blog_title_ar}}">
-        <meta property="og:description" content="{{$data_ar->blog_description_ar}}">
-    @endforeach
-@endif	
-    <meta name="content-language" content="{{App::getLocale()}}"/>
-    <meta name="robots" content="all,index,follow" />
-    <meta name="googlebot" content="all,index,follow" />
-    <meta name="msnbot" content="all,index,follow" />
-    <meta name="Slurp" content="all,index,follow" />
-    <meta name="google-site-verification" content="">
+    @php
+        $locale = App::getLocale();
+        $seoData = $seo instanceof \Illuminate\Support\Collection ? $seo->first() : $seo;
+
+        // Dile göre veritabanı sütun ve web.php rota eşleştirmesi
+        $titleField = $locale === 'tr' ? 'blog_title'       : "blog_title_{$locale}";
+        $descField  = $locale === 'tr' ? 'blog_description' : "blog_description_{$locale}";
+
+        $routes = [
+            'tr' => 'blog',
+            'en' => 'blog',
+            'ru' => 'blog-ru',
+            'ar' => 'blog-ar',
+        ];
+
+        $currentRoute = isset($routes[$locale]) ? route($routes[$locale]) : url()->current();
+        $pageTitle    = $seoData->$titleField ?? __('anasayfa.blog');
+        $pageDesc     = $seoData->$descField ?? '';
+    @endphp
+
+    <title>{{ $pageTitle }}</title>
+    <meta name="title" content="{{ $pageTitle }}">
+    <meta name="description" content="{{ $pageDesc }}">
+    <link rel="canonical" href="{{ $currentRoute }}" />
+
+    {{-- Sosyal Medya (Open Graph) --}}
+    <meta property="fb:app_id" content="381881550781665">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ $currentRoute }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDesc }}">
+    <meta property="og:site_name" content="Efor Makina">
+
+    {{-- Arama Motoru ve Dil Yönergeleri --}}
+    <meta name="content-language" content="{{ $locale }}" />
+    <meta name="robots" content="index, follow, all" />
+    <meta name="googlebot" content="index, follow, all" />
     <meta name="author" content="Efor Makina">
-    <meta name='copyright' content='©2022 @lang('anasayfa.copyright')' />
-    
-    <link rel="canonical" href="{{route('blog')}}"/>
-    <link rel="alternate" hreflang="x-default" href="{{route('blog')}}" />
-        <link rel="alternate" hreflang="tr" href="{{route('blog')}}" />
-        <link rel="alternate" hreflang="ru" href="{{route('blog-ru')}}" />
-        <link rel="alternate" hreflang="ar" href="{{route('blog-ar')}}" />
+    <meta name="copyright" content="©{{ date('Y') }} @lang('anasayfa.copyright')" />
+
+    {{-- Çoklu Dil (Hreflang) Etiketleri --}}
+    <link rel="alternate" hreflang="x-default" href="{{ route('blog', ['locale' => 'en']) }}" />
+    <link rel="alternate" hreflang="tr" href="{{ route('blog', ['locale' => 'tr']) }}" />
+    <link rel="alternate" hreflang="en" href="{{ route('blog', ['locale' => 'en']) }}" />
+    <link rel="alternate" hreflang="ru" href="{{ route('blog-ru', ['locale' => 'ru']) }}" />
+    <link rel="alternate" hreflang="ar" href="{{ route('blog-ar', ['locale' => 'ar']) }}" />
 @endsection
 
 @section('css')
-<link rel="stylesheet" href="{{asset('frontend/css/destek.css')}}">	
+    <link rel="stylesheet" href="{{ asset('frontend/css/destek.css') }}">
+    <style>
+        :root {
+            --efor-primary: #d9232e;
+            --efor-primary-hover: #b91c26;
+            --efor-dark: #1e293b;
+            --efor-muted: #64748b;
+            --efor-bg: #f8fafc;
+            --efor-border: #e2e8f0;
+        }
+
+        .modern-blog-page {
+            background-color: var(--efor-bg);
+            padding-bottom: 90px;
+        }
+
+        /* Hero / Sayfa Başlığı */
+        .modern-blog-hero {
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            padding: 155px 15px 85px;
+            text-align: center;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .modern-blog-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(30, 41, 59, 0.72) 100%);
+        }
+
+        .modern-blog-hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .modern-blog-hero h1 {
+            font-size: clamp(2rem, 3.5vw, 2.75rem);
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+        }
+
+        .modern-hero-divider {
+            width: 64px;
+            height: 4px;
+            background: var(--efor-primary);
+            margin: 0 auto;
+            border-radius: 99px;
+        }
+
+        /* Breadcrumb */
+        .modern-breadcrumb {
+            background: #ffffff;
+            border-bottom: 1px solid var(--efor-border);
+            padding: 14px 0;
+            margin-bottom: 50px;
+            font-size: 0.9rem;
+        }
+
+        .modern-breadcrumb a {
+            color: var(--efor-muted);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .modern-breadcrumb a:hover {
+            color: var(--efor-primary);
+        }
+
+        .modern-breadcrumb .sep {
+            margin: 0 10px;
+            color: #cbd5e1;
+        }
+
+        .modern-breadcrumb .current {
+            color: var(--efor-dark);
+            font-weight: 600;
+        }
+
+        /* Blog Kartları */
+        .modern-blog-list {
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+        }
+
+        .modern-blog-card {
+            background: #ffffff;
+            border: 1px solid var(--efor-border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.35s ease;
+        }
+
+        .modern-blog-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 36px -12px rgba(15, 23, 42, 0.11);
+            border-color: rgba(217, 35, 46, 0.3);
+        }
+
+        .modern-blog-thumb {
+            position: relative;
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            max-height: 420px;
+            overflow: hidden;
+            background-color: #f1f5f9;
+        }
+
+        .modern-blog-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modern-blog-card:hover .modern-blog-thumb img {
+            transform: scale(1.04);
+        }
+
+        /* Tarih Rozeti */
+        .modern-blog-date {
+            position: absolute;
+            top: 20px;
+            {{ App::getLocale() === 'ar' ? 'right' : 'left' }}: 20px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(6px);
+            padding: 10px 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+            border-bottom: 3px solid var(--efor-primary);
+            line-height: 1.15;
+        }
+
+        .modern-blog-date .day {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--efor-dark);
+        }
+
+        .modern-blog-date .month-year {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--efor-muted);
+            margin-top: 2px;
+        }
+
+        /* Kart İçeriği */
+        .modern-blog-body {
+            padding: 30px 34px 34px;
+            text-align: {{ App::getLocale() === 'ar' ? 'right' : 'left' }};
+        }
+
+        @media (max-width: 575px) {
+            .modern-blog-body {
+                padding: 22px 20px 26px;
+            }
+        }
+
+        .modern-blog-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--efor-muted);
+            margin-bottom: 14px;
+        }
+
+        .modern-meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modern-meta-dot {
+            color: #cbd5e1;
+        }
+
+        .modern-tag-pill {
+            background: #f1f5f9;
+            color: var(--efor-dark);
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .modern-blog-title {
+            font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+            font-weight: 700;
+            line-height: 1.35;
+            margin: 0 0 14px;
+        }
+
+        .modern-blog-title a {
+            color: var(--efor-dark);
+            text-decoration: none !important;
+            transition: color 0.25s ease;
+        }
+
+        .modern-blog-title a:hover {
+            color: var(--efor-primary);
+        }
+
+        .modern-blog-excerpt {
+            color: var(--efor-muted);
+            font-size: 0.98rem;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .modern-blog-excerpt p {
+            margin: 0;
+            color: inherit;
+            font-size: inherit;
+            line-height: inherit;
+        }
+
+        .modern-read-more {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 24px;
+            background-color: var(--efor-primary);
+            color: #ffffff !important;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 10px;
+            text-decoration: none !important;
+            box-shadow: 0 6px 16px -4px rgba(217, 35, 46, 0.45);
+            transition: background-color 0.25s ease, transform 0.2s ease;
+        }
+
+        .modern-read-more:hover {
+            background-color: var(--efor-primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar (Çok Okunanlar) */
+        .modern-sidebar-card {
+            background: #ffffff;
+            border: 1px solid var(--efor-border);
+            border-radius: 18px;
+            padding: 28px 24px;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+            position: sticky;
+            top: 110px;
+            text-align: {{ App::getLocale() === 'ar' ? 'right' : 'left' }};
+        }
+
+        @media (max-width: 767px) {
+            .modern-sidebar-card {
+                margin-top: 40px;
+                position: static;
+            }
+        }
+
+        .modern-sidebar-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--efor-dark);
+            margin: 0 0 22px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f1f5f9;
+            position: relative;
+        }
+
+        .modern-sidebar-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            {{ App::getLocale() === 'ar' ? 'right' : 'left' }}: 0;
+            width: 48px;
+            height: 2px;
+            background: var(--efor-primary);
+        }
+
+        .modern-recent-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .modern-recent-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .modern-recent-thumb {
+            width: 74px;
+            height: 74px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f1f5f9;
+            border: 1px solid var(--efor-border);
+        }
+
+        .modern-recent-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .modern-recent-item:hover .modern-recent-thumb img {
+            transform: scale(1.08);
+        }
+
+        .modern-recent-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .modern-recent-title {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--efor-dark);
+            line-height: 1.4;
+            text-decoration: none !important;
+            margin-bottom: 6px;
+            transition: color 0.2s ease;
+        }
+
+        .modern-recent-item:hover .modern-recent-title {
+            color: var(--efor-primary);
+        }
+
+        .modern-recent-date {
+            font-size: 0.78rem;
+            color: var(--efor-muted);
+            display: block;
+        }
+
+        /* Pagination */
+        .modern-pagination-wrap {
+            margin-top: 45px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .modern-pagination-wrap .pagination {
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .modern-pagination-wrap .page-item .page-link {
+            border-radius: 10px;
+            border: 1px solid var(--efor-border);
+            color: var(--efor-dark);
+            font-weight: 600;
+            padding: 8px 14px;
+        }
+
+        .modern-pagination-wrap .page-item.active .page-link {
+            background-color: var(--efor-primary);
+            border-color: var(--efor-primary);
+            color: #ffffff;
+        }
+    </style>
 @endsection
 
 @section('main-content')
 
-   <!-- Sayfa Başlığı -->
-   <section class="bg-title-page flex-c-m p-t-160 p-b-80 p-l-15 p-r-15" style="background-image: url({{asset('frontend/images/blog/blog.webp')}});">
-        <h2 class="tit6 t-center">
-            @lang('anasayfa.blog')
-        </h2>
+@php
+    $locale = App::getLocale();
+
+    // web.php içindeki slugPages tanımlarına uygun rota eşleştirmesi
+    $detailRoutes = [
+        'tr' => 'blog.detay',
+        'en' => 'blog.detail',
+        'ru' => 'blog.detail-ru',
+        'ar' => 'blog.detail-ar',
+    ];
+    $detailRouteName = $detailRoutes[$locale] ?? 'blog.detail';
+
+    $slugField    = "slug_{$locale}";
+    $titleField   = "title_{$locale}";
+    $summaryField = "summary_{$locale}";
+
+    $popularTitles = [
+        'tr' => 'Çok Okunanlar',
+        'en' => 'Popular Posts',
+        'ru' => 'Популярные статьи',
+        'ar' => 'الأكثر قراءة',
+    ];
+    $popularHeading = $popularTitles[$locale] ?? 'Popular Posts';
+@endphp
+
+<div class="modern-blog-page">
+
+    {{-- Sayfa Başlığı (Hero) --}}
+    <section class="modern-blog-hero" style="background-image: url('{{ asset('frontend/images/blog/blog.webp') }}');">
+        <div class="modern-blog-hero-content">
+            <h1>@lang('anasayfa.blog')</h1>
+            <div class="modern-hero-divider"></div>
+        </div>
     </section>
 
-<!--=========== İÇERİK BAŞLANGIÇ ==========-->
-<section>
-    <div class="bread-crumb bo5-b p-t-17 p-b-17">
+    {{-- Breadcrumb --}}
+    <nav class="modern-breadcrumb" aria-label="Breadcrumb">
         <div class="container">
-            <a href="{{Route('home')}}" class="txt27">
-            @lang('anasayfa.anasayfa')
-            </a>
-            <span class="txt29 m-l-10 m-r-10">/</span>
-            <span class="txt29">@lang('anasayfa.blog')</span>
-		</div>
-	</div>
+            <a href="{{ route('home') }}">@lang('anasayfa.anasayfa')</a>
+            <span class="sep">/</span>
+            <span class="current">@lang('anasayfa.blog')</span>
+        </div>
+    </nav>
 
+    <!--=========== İÇERİK BAŞLANGIÇ ==========-->
     <div class="container">
         <div class="row">
+
+            {{-- Sol Kolon: Blog Listesi --}}
             <div class="col-md-8 col-lg-9">
-                <div class="p-t-80 p-b-124 bo5-r h-full p-r-50 p-r-0-md bo-none-md">
-                    <!-- Blog1 -->
+                <div class="modern-blog-list">
                     @foreach($posts as $post)
-                    <div class="blo4 p-b-63">
-                        <div class="pic-blo4 hov-img-zoom bo-rad-10 pos-relative">
-                            @if(App::getLocale()=="tr")
-                                <a href="{{route('blog.detay',$post->slug_tr)}}"><img src="{{$post->photo2}}" alt="{{$post->photo2}}"></a>
-                            @elseif(App::getLocale()=="en")
-                                <a href="{{route('blog.detail',$post->slug_en)}}"><img src="{{$post->photo2}}" alt="{{$post->photo2}}"></a>
-                            @elseif(App::getLocale()=="ru")
-                                <a href="{{route('blog.detail-ru',$post->slug_ru)}}"><img src="{{$post->photo2}}" alt="{{$post->photo2}}"></a>
-                            @elseif(App::getLocale()=="ar")
-                                <a href="{{route('blog.detail-ar',$post->slug_ar)}}"><img src="{{$post->photo2}}" alt="{{$post->photo2}}"></a>
-                            @endif
-                            <div class="date-blo4 flex-col-c-m">
-                                <span class="txt30 m-b-4">{{$post->created_at->format('d')}}</span>
-                                <span class="txt6">{{$post->created_at->format('m/Y')}}</span>
+                        @php
+                            $postSlug    = $post->$slugField ?? $post->slug_tr;
+                            $postTitle   = $post->$titleField ?? $post->title_tr;
+                            $postSummary = $post->$summaryField ?? $post->summary_tr;
+                            $postUrl     = route($detailRouteName, $postSlug);
+                            $tags        = !empty($post->tags) ? array_filter(array_map('trim', explode(',', $post->tags))) : [];
+                        @endphp
+
+                        <article class="modern-blog-card">
+                            <a href="{{ $postUrl }}" class="modern-blog-thumb" title="{{ $postTitle }}">
+                                <img src="{{ $post->photo2 ?: $post->photo }}" alt="{{ $postTitle }}" loading="lazy">
+                                @if($post->created_at)
+                                    <div class="modern-blog-date">
+                                        <span class="day">{{ $post->created_at->format('d') }}</span>
+                                        <span class="month-year">{{ $post->created_at->format('m/Y') }}</span>
+                                    </div>
+                                @endif
+                            </a>
+
+                            <div class="modern-blog-body">
+                                <div class="modern-blog-meta">
+                                    <span class="modern-meta-item">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                        {{ $post->author_info->name ?? 'Efor Makina' }}
+                                    </span>
+
+                                    @if($post->created_at)
+                                        <span class="modern-meta-dot">•</span>
+                                        <span class="modern-meta-item">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                            {{ $post->created_at->format('d.m.Y') }}
+                                        </span>
+                                    @endif
+
+                                    @foreach($tags as $tag)
+                                        <span class="modern-tag-pill">{{ $tag }}</span>
+                                    @endforeach
+                                </div>
+
+                                <h2 class="modern-blog-title">
+                                    <a href="{{ $postUrl }}">{{ $postTitle }}</a>
+                                </h2>
+
+                                <div class="modern-blog-excerpt">
+                                    {!! html_entity_decode($postSummary) !!}
+                                </div>
+
+                                <a href="{{ $postUrl }}" class="modern-read-more">
+                                    <span>@lang('blog.devamini-oku')</span>
+                                    @if($locale === 'ar')
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                                    @else
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                    @endif
+                                </a>
                             </div>
-                        </div>
-
-                        <div class="text-blo4 p-t-33">
-                            <h4 class="p-b-16">
-                            @if(App::getLocale()=="tr")
-                                <a href="{{route('blog.detay',$post->slug_tr)}}" class="tit9">{{$post->title_tr}}</a>
-                            @elseif(App::getLocale()=="en")
-                                <a href="{{route('blog.detail',$post->slug_en)}}" class="tit9">{{$post->title_en}}</a>
-                            @elseif(App::getLocale()=="ru")
-                                <a href="{{route('blog.detail-ru',$post->slug_ru)}}" class="tit9">{{$post->title_ru}}</a>
-                            @elseif(App::getLocale()=="ar")
-                                <a href="{{route('blog.detail-ar',$post->slug_ar)}}" class="tit9">{{$post->title_ar}}</a>
-                            @endif
-                            </h4>
-
-                            <div class="txt32 flex-w p-b-24">
-                                <span>
-                                {{$post->author_info->name ?? 'Anonymous'}}
-                                    <span class="m-r-6 m-l-4">|</span>
-                                </span>
-
-                                <span>
-                                {{$post->created_at->format('d/m/Y')}}
-                                    <span class="m-r-6 m-l-4"></span>
-                                </span>
-
-                                @php
-                                    $tags=explode(',',$post->tags);
-                                @endphp
-                                @foreach($tags as $tag)
-                                <span>
-                                    {{$tag}}
-                                    <span class="m-r-6 m-l-4">|</span>
-                                </span>
-                                @endforeach
-                            </div>
-
-                            @if(App::getLocale()=="tr")
-                                <p>{!! html_entity_decode($post->summary_tr) !!}</p>
-                            @elseif(App::getLocale()=="en")
-                                <p>{!! html_entity_decode($post->summary_en) !!}</p>
-                            @elseif(App::getLocale()=="en")
-                                <p>{!! html_entity_decode($post->summary_ru) !!}</p>
-                            @elseif(App::getLocale()=="en")
-                                <p>{!! html_entity_decode($post->summary_ar) !!}</p>
-                            @endif
-
-
-                            @if(App::getLocale()=="tr")
-                                <a href="{{route('blog.detay',$post->slug_tr)}}" class="dis-block txt4 m-t-30">
-                                    <button class="btn3 flex-c-m size13 txt11 trans-0-4">@lang('blog.devamini-oku')</button>
-                                </a>
-                            @elseif(App::getLocale()=="en")
-                                <a href="{{route('blog.detail',$post->slug_en)}}" class="dis-block txt4 m-t-30">
-                                    <button class="btn3 flex-c-m size13 txt11 trans-0-4">@lang('blog.devamini-oku')</button>
-                                </a>
-                            @elseif(App::getLocale()=="ru")
-                                <a href="{{route('blog.detail-ru',$post->slug_ru)}}" class="dis-block txt4 m-t-30">
-                                    <button class="btn3 flex-c-m size13 txt11 trans-0-4">@lang('blog.devamini-oku')</button>
-                                </a>
-                            @elseif(App::getLocale()=="ar")
-                                <a href="{{route('blog.detail-ar',$post->slug_ar)}}" class="dis-block txt4 m-t-30">
-                                    <button class="btn3 flex-c-m size13 txt11 trans-0-4">@lang('blog.devamini-oku')</button>
-                                </a>
-                            @endif
-                            
-                        </div>
-                    </div>
+                        </article>
                     @endforeach
                 </div>
+
+                {{-- Sayfalama (Pagination) --}}
+                @if(method_exists($posts, 'links'))
+                    <div class="modern-pagination-wrap">
+                        {{ $posts->links() }}
+                    </div>
+                @endif
             </div>
 
-					<div class="col-md-4 col-lg-3">
-						<div class="sidebar2 p-t-80 p-b-80 p-l-20 p-l-0-md p-t-0-md">
-							
+            {{-- Sağ Kolon: Çok Okunanlar Sidebar --}}
+            <aside class="col-md-4 col-lg-3">
+                <div class="modern-sidebar-card">
+                    <h3 class="modern-sidebar-title">{{ $popularHeading }}</h3>
 
-							<!-- Çok Okunanlar -->
-							<div class="popular">
-								<h4 class="txt33 p-b-35 p-t-58">
-									Çok Okunanlar
-								</h4>
+                    <ul class="modern-recent-list">
+                        @foreach($recent_posts as $recent)
+                            @php
+                                $recentSlug  = $recent->$slugField ?? $recent->slug_tr;
+                                $recentTitle = $recent->$titleField ?? $recent->title_tr;
+                                $recentUrl   = route($detailRouteName, $recentSlug);
+                            @endphp
 
-								<ul>
-                                @foreach($recent_posts as $post)
-									<li class="flex-w m-b-25">
-										<div class="size16 bo-rad-10 wrap-pic-w of-hidden m-r-18">
-                                            @if(App::getLocale()=="tr")
-											    <a href="{{route('blog.detail',$post->slug_tr)}}"><img src="{{$post->photo}}" alt="{{$post->photo}}"></a>
-                                            @elseif(App::getLocale()=="en")
-                                                <a href="{{route('blog.detail',$post->slug_en)}}"><img src="{{$post->photo}}" alt="{{$post->photo}}"></a>
-                                            @elseif(App::getLocale()=="ru")
-                                                <a href="{{route('blog.detail',$post->slug_ru)}}"><img src="{{$post->photo}}" alt="{{$post->photo}}"></a>
-                                            @elseif(App::getLocale()=="ar")
-                                                <a href="{{route('blog.detail',$post->slug_ar)}}"><img src="{{$post->photo}}" alt="{{$post->photo}}"></a>
-                                            @endif        
-										</div>
+                            <li class="modern-recent-item">
+                                <a href="{{ $recentUrl }}" class="modern-recent-thumb" title="{{ $recentTitle }}">
+                                    <img src="{{ $recent->photo ?: $recent->photo2 }}" alt="{{ $recentTitle }}" loading="lazy">
+                                </a>
 
-										<div class="size28">
-                                            @if(App::getLocale()=="tr")
-											    <a href="{{route('blog.detail',$post->slug_tr)}}" class="dis-block txt28 m-b-8">{{$post->title_tr}}</a>
-                                            @elseif(App::getLocale()=="en")
-                                                <a href="{{route('blog.detail',$post->slug_en)}}" class="dis-block txt28 m-b-8">{{$post->title_en}}</a>
-                                            @elseif(App::getLocale()=="ru")
-                                                <a href="{{route('blog.detail',$post->slug_ru)}}" class="dis-block txt28 m-b-8">{{$post->title_ru}}</a>
-                                            @elseif(App::getLocale()=="ar")
-                                                <a href="{{route('blog.detail',$post->slug_ar)}}" class="dis-block txt28 m-b-8">{{$post->title_ar}}</a>
-                                            @endif
-											<span class="txt14">
-                                            {{$post->created_at->format('d/m/y')}}
-											</span>
-										</div>
-									</li>
-                                @endforeach
-								</ul>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-		<!--========== İçerik Alanı Son ==========-->
+                                <div class="modern-recent-info">
+                                    <a href="{{ $recentUrl }}" class="modern-recent-title" title="{{ $recentTitle }}">
+                                        {{ $recentTitle }}
+                                    </a>
+                                    @if($recent->created_at)
+                                        <span class="modern-recent-date">
+                                            {{ $recent->created_at->format('d.m.Y') }}
+                                        </span>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+    <!--========== İçerik Alanı Son ==========-->
+</div>
 @endsection
-@push('styles')
-    <style>
-        .pagination{
-            display:inline-flex;
-        }
-    </style>
-
-@endpush

@@ -112,7 +112,9 @@ Route::prefix('{locale}')
         Route::post('urundetay/teklif', [FrontendController::class, 'teklif'])->name('urundetay/teklif');
 
         // Bayilik
-        Route::get('bayilik', [BayilikController::class, 'create'])->name('bayilik');
+        foreach (['bayilik', 'dealership', 'dealership-ru', 'dealership-ar'] as $uri) {
+            Route::get($uri, [BayilikController::class, 'create'])->name($uri);
+        }
         Route::post('bayilik', [BayilikController::class, 'store'])->name('bayilik.store');
 
         // İnsan Kaynakları (GET listesi yukarıdaki $pages döngüsünde; burada form/CRUD)

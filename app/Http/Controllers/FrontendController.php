@@ -3,35 +3,37 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Banner;
-use App\Models\Product;
-use App\Models\Category;
-use App\Models\PostTag;
-use App\Models\PostCategory;
-use App\Models\Post;
-use App\Models\Cart;
-use App\Models\Brand;
-use App\Models\Teklif;
-use App\Models\Settings;
-use App\Models\Seo;
-use App\Models\MailSetting;
 use App\Mail\TeklifMail;
+use App\Models\Banner;
+use App\Models\Brand;
+use App\Models\Cart;
+use App\Models\Category;
+use App\Models\MailSetting;
+use App\Models\Post;
+use App\Models\PostCategory;
+use App\Models\PostTag;
+use App\Models\Product;
+use App\Models\Seo;
+use App\Models\Settings;
+use App\Models\Teklif;
 use App\User;
-use Auth;
-use Session;
-use Newsletter;
-use DB;
-use Hash;
-use Mail;
-use App;
-use Config;
-use Redirect;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use RealRashid\SweetAlert\Facades\Alert;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
+use Newsletter;
 
 class FrontendController extends Controller
 {
+    /**
+     * Ortak SEO verisini tek merkezden getirir.
+     */
+    private function getSeo()
+    {
+        return Seo::orderBy('id', 'DESC')->get();
+    }
 
     public function index(Request $request)
     {
@@ -45,6 +47,8 @@ class FrontendController extends Controller
 
     public function gizlilik()
     {
+        $seo = $this->getSeo();
+
         $sections = [
             [
                 'title' => "1.Genel",
@@ -74,7 +78,7 @@ class FrontendController extends Controller
                 'content' => "İletişim / Müşteri Talep Formu
                     İletişim bilgilerinizi web sitemizde yer alan ”İletişim” isimli iletişim formu üzerinden veya ilgili sekmede yer alan çağrı merkezi numaralarımız aracılığıyla bizimle paylaşmış olabilirsiniz.
                     Size ait verileri talebinize cevap vermek amacıyla kullanacağız.
-                    Verilerinizin işlenmesi ve kullanımı, mevcut talebinizi karşılamak için işlemenin gerekli olması halinde bunun yapılabilmesine imkan sağlayan yasa hükümlerinin ve/veya Henkel’in meşru menfaatinin oluşturduğu zemin doğrultusunda gerçekleştirilmektedir.
+                    Verilerinizin işlenmesi ve kullanımı, mevcut talebinizi karşılamak için işlemenin gerekli olması halinde bunun yapılabilmesine imkan sağlayan yasa hükümlerinin ve/veya Efor Makina’nın meşru menfaatinin oluşturduğu zemin doğrultusunda gerçekleştirilmektedir.
                     Herhangi bir açık rıza beyanı vasıtasıyla daha uzun bir süre için onay vermediğiniz durumda, verileri yalnızca yukarıda verilen hedefi gerçekleştirmek için gerekli süre ya da herhangi bir yasal saklama zorunluluğunun gerektirdiği dönem boyunca saklayacağız.",
             ],
             [
@@ -82,8 +86,7 @@ class FrontendController extends Controller
                 'content' => "Bu web sitesi, çerezleri ve benzeri teknolojileri kullanmaktadır. Çerezler, web sitemizi kullanmak için gerekli olan ve tarayıcınız tarafından sabit diskinize geçici olarak depolanan küçük veri birimleridir. Bir çerez genellikle, rastgele şekilde oluşturulmuş bir sayıdan oluşan ve cihazınıza depolanan benzersiz bir tanımlayıcı içerir. Bu tanımlayıcıların bazıları web sitesi oturumunuz sona erdiğinde geçerliliğini yitirirken, bazıları ise daha uzun süreler boyunca cihazınızda kalabilir. Teknik açıdan gerekli çerezler otomatik olarak kullanılacaktır. Diğer çerezler (ya da benzeri teknolojiler) yalnızca ön onayınız üzerine uygulanacaktır.
                 Farklı türde çerezler bulunmaktadır. Birinci taraf çerezleri, ziyaret edilen web sitesi tarafından yerleştirilir ve yalnızca o web sitesi tarafından okunabilir. Üçüncü taraf çerezleri ise, kullandığımız çeşitli servisler için hizmet aldığımız diğer kuruluşlar tarafından yerleştirilmektedir. Buna örnek olarak, web sitemizde beğenilen ya da beğenilmeyen içerikleri tespit edebilmek amacıyla bizim adımıza çerezler yerleştiren harici analitik hizmeti sağlayıcıları kullanıyoruz. Buna ek olarak, ziyaret ettiğiniz web sitesi, örneğin, YouTube gibi bir kaynaktan alınmış gömülü bir içerik barındırabilir ve çerezler bu kaynak tarafından da yerleştirilebilir.
                 Bir piksel genellikle, içerik kişiselleştirme ya da tarayıcı deneyimini daha etkili ve kolay hâle getirme amacı doğrultusunda bir web sitesine yerleştirilen ve IP adresi, tarayıcı türü, erişim zamanı ya da önceden ayarlanan çerezler gibi belirli verileri toplayan yalnızca 1 piksel x 1 piksel ölçülerindeki şeffaf bir görseldir. Piksellerin çerezleri oluşturup yönetmesi nedeniyle sıklıkla çerezlerle birlikte kullanılırlar.
-                Web sitesi, onay vermeniz halinde cihazın işletim sistemi, tarayıcısı, yüklü yazı tipleri, IP adresi, eklentileri ve daha detaylı bilgileri toplayacaktır. Bu sayede cihaz, kullanıcıya ilişkin pazarlama amaçları doğrultusunda yeniden tanınabilir.
-                ",
+                Web sitesi, onay vermeniz halinde cihazın işletim sistemi, tarayıcısı, yüklü yazı tipleri, IP adresi, eklentileri ve daha detaylı bilgileri toplayacaktır. Bu sayede cihaz, kullanıcıya ilişkin pazarlama amaçları doğrultusunda yeniden tanınabilir.",
             ],
             [
                 'title' => "5.Veri Sahibi Olarak Haklarınız",
@@ -98,8 +101,7 @@ class FrontendController extends Controller
                     İtiraz hakkı
                     Kişisel verilerinizin, Efor Makina'nın yasal bir faydaya sahip olduğu zeminde işlenmesine ilişkin etkinlikler söz konusu olduğunda, içinde bulunduğunuz özel durum sonucunda oluşan gerekçeler dolayısıyla, her zaman için kişisel verilerinizin işlenmesine itiraz hakkınız bulunmaktadır. Efor Makina, verilerin işlenmesine ilişkin olarak korunması gereken ve çıkarlarınızın, haklarınızın ve özgürlüklerinizin üzerinde yer alan önemli bir gerekçe olduğunu kanıtlayamadığı ya da bu işlem yasal hak taleplerde bulunmak, bu talepleri kullanmak ya da savunmak gibi amaçlara hizmet etmediği sürece Efor Makina verilerin işlenmesini durduracaktır
                     Kişisel verilerinizin işlenmesine onay vermeniz halinde, bundan böyle geçerli olmak üzere bu onayınızı geri çekebilirsiniz.
-                    Kanun kapsamında, kişisel verilerinizle ilgili her türlü talep, şikâyet ve önerilerinizi, kimliğinizi tevsik edici belgeler ve talebinizi içere n dilekçeniz ile aşağıdaki adresimize ulaştırabilir veya güvenli elektronik imza kullanmak suretiyle şirketimizin info@eformaksan.com kayıtlı elektronik posta adresine gönderebilirsiniz.
-                ",
+                    Kanun kapsamında, kişisel verilerinizle ilgili her türlü talep, şikâyet ve önerilerinizi, kimliğinizi tevsik edici belgeler ve talebinizi içeren dilekçeniz ile aşağıdaki adresimize ulaştırabilir veya güvenli elektronik imza kullanmak suretiyle şirketimizin info@eformaksan.com kayıtlı elektronik posta adresine gönderebilirsiniz.",
             ],
             [
                 'title' => "6.Politika Değişiklikleri",
@@ -107,13 +109,7 @@ class FrontendController extends Controller
             ],
         ];
 
-        foreach ($sections as $section) {
-            // dd($section->title);
-        }
-
-        // dd($sections);
-
-        return view('frontend.pages.gizlilik', compact('sections'));
+        return view('frontend.pages.gizlilik', compact('sections', 'seo'));
     }
 
     public function home()
@@ -122,7 +118,7 @@ class FrontendController extends Controller
 
         $seo = Seo::where('page_key', 'anasayfa')
             ->where('locale', $locale)
-            ->first();
+            ->first() ?? $this->getSeo();
 
         $banners = Banner::where('status', 'active')->get();
         $categories = Category::where('status', 'active')->get();
@@ -134,111 +130,99 @@ class FrontendController extends Controller
 
     public function kurumsal()
     {
-        $seo = Seo::orderBy('id', 'DESC')->get();
+        $seo = $this->getSeo();
 
-        return view('frontend.pages.kurumsal')
-            ->with('seo', $seo);
+        return view('frontend.pages.kurumsal', compact('seo'));
     }
 
     public function iletisim()
     {
-        return view('frontend.pages.iletisim');
+        $seo = $this->getSeo();
+
+        return view('frontend.pages.iletisim', compact('seo'));
     }
 
     public function insankaynaklari()
     {
-        return view('frontend.pages.ik');
+        $seo = $this->getSeo();
+
+        return view('frontend.pages.ik', compact('seo'));
     }
 
     public function bayilik()
     {
+        $seo = $this->getSeo();
 
-        return view('frontend.pages.bayilik');
+        return view('frontend.pages.bayilik', compact('seo'));
     }
+
+    /* =========================================================================
+       ÜRÜN DETAY METODLARI (TR / EN / RU / AR)
+       ========================================================================= */
 
     public function productDetail(string $locale, $slug)
     {
         $urun_detay = Product::getProductBySlug($slug);
-        $seo = Seo::orderBy('id', 'DESC')->get();
+        $seo = $this->getSeo();
+
         if ($urun_detay) {
-            return view('frontend.pages.urun_detay')
-                ->with('urun_detay', $urun_detay)
-                ->with('locale', $locale)
-                ->with('seo', $seo);
-        } else {
-            $products = Product::query();
-            $seo = Seo::orderBy('id', 'DESC')->get();
-            return view('frontend.pages.urun-listesi')
-                ->with('products', $products)
-                ->with('seo', $seo);
+            return view('frontend.pages.urun_detay', compact('urun_detay', 'locale', 'seo'));
         }
+
+        $products = Product::where('status', 'active')->get();
+        return view('frontend.pages.urun-listesi', compact('products', 'seo'));
     }
 
     public function productDetailEn(string $locale, $slug_en)
     {
         $urun_detay = Product::getProductBySlugEn($slug_en);
+        $seo = $this->getSeo();
+
         if ($urun_detay) {
-            return view('frontend.pages.urun_detay')
-                ->with('urun_detay', $urun_detay)
-                ->with('locale', $locale);
-        } else {
-            $products = Product::query();
-            return view('frontend.pages.urun-listesi')
-                ->with('products', $products);
+            return view('frontend.pages.urun_detay', compact('urun_detay', 'locale', 'seo'));
         }
+
+        $products = Product::where('status', 'active')->get();
+        return view('frontend.pages.urun-listesi', compact('products', 'seo'));
     }
 
     public function productDetailRu(string $locale, $slug_ru)
     {
         $urun_detay = Product::getProductBySlugRu($slug_ru);
-        $seo_ru = Seo_ru::orderBy('id', 'DESC')->get();
-        if ($urun_detay) {
-            return view('frontend.pages.urun_detay')
-                ->with('urun_detay', $urun_detay)
-                ->with('locale', $locale)
-                ->with('seo_ru', $seo_ru);
-        } else {
-            $products = Product::query();
-            $seo_ru = Seo_ru::orderBy('id', 'DESC')->get();
+        $seo = $this->getSeo();
 
-            return view('frontend.pages.urun-listesi')
-                ->with('products', $products)
-                ->with('seo_ru', $seo_ru);
+        if ($urun_detay) {
+            return view('frontend.pages.urun_detay', compact('urun_detay', 'locale', 'seo'));
         }
+
+        $products = Product::where('status', 'active')->get();
+        return view('frontend.pages.urun-listesi', compact('products', 'seo'));
     }
 
     public function productDetailAr(string $locale, $slug_ar)
     {
         $urun_detay = Product::getProductBySlugAr($slug_ar);
-        $seo_ar = Seo_ar::orderBy('id', 'DESC')->get();
+        $seo = $this->getSeo();
+
         if ($urun_detay) {
-            return view('frontend.pages.urun_detay')
-                ->with('urun_detay', $urun_detay)
-                ->with('locale', $locale)
-                ->with('seo_ar', $seo_ar);
-        } else {
-            $products = Product::query();
-            $seo_ar = Seo_ar::orderBy('id', 'DESC')->get();
-            return view('frontend.pages.urun-listesi')
-                ->with('products', $products)
-                ->with('seo_ar', $seo_ar);
+            return view('frontend.pages.urun_detay', compact('urun_detay', 'locale', 'seo'));
         }
+
+        $products = Product::where('status', 'active')->get();
+        return view('frontend.pages.urun-listesi', compact('products', 'seo'));
     }
+
+    /* =========================================================================
+       TEKLİF FORMU VE JSON YANITLAR
+       ========================================================================= */
 
     public function teklif(Request $request)
     {
         $requestData = $request->all();
         $mail_settings = MailSetting::first();
 
-        $telefon = $requestData['telefon2'];
-
-        $telefon = str_replace("/s+/", "", $telefon);
-        $telefon = str_replace(" ", "", $telefon);
-        $telefon = str_replace(" ", "", $telefon);
-        $telefon = str_replace(" ", "", $telefon);
-        $telefon = str_replace("/s/g", "", $telefon);
-        $telefon = str_replace("/s+/g", "", $telefon);
-        $telefon = trim($telefon);
+        $telefonRaw = $requestData['telefon2'] ?? $request->telefon ?? '';
+        $telefon = preg_replace('/\s+/u', '', trim($telefonRaw));
 
         $ip = $request->getClientIp();
         $data = \Location::get($ip);
@@ -339,513 +323,423 @@ class FrontendController extends Controller
         return $messages[$locale][$type][$key] ?? 'Mesaj tanımlı değil';
     }
 
-    public function productGrids()
-    {
-        $products = Product::query();
+    /* =========================================================================
+       ÜRÜN LİSTELEME, FİLTRELEME VE KATEGORİLER
+       ========================================================================= */
 
-        if (!empty($_GET['category'])) {
-            $slug = explode(',', $_GET['category']);
-            // dd($slug);
-            $cat_ids = Category::select('id')->whereIn('slug', $slug)->pluck('id')->toArray();
-            // dd($cat_ids);
+    public function productGrids(Request $request)
+    {
+        $seo = $this->getSeo();
+        $products = Product::where('status', 'active');
+
+        if ($request->filled('category')) {
+            $slugs = explode(',', $request->category);
+            $cat_ids = Category::whereIn('slug', $slugs)->pluck('id')->toArray();
             $products->whereIn('cat_id', $cat_ids);
-            // return $products;
         }
-        if (!empty($_GET['brand'])) {
-            $slugs = explode(',', $_GET['brand']);
-            $brand_ids = Brand::select('id')->whereIn('slug', $slugs)->pluck('id')->toArray();
-            return $brand_ids;
+
+        if ($request->filled('brand')) {
+            $slugs = explode(',', $request->brand);
+            $brand_ids = Brand::whereIn('slug', $slugs)->pluck('id')->toArray();
             $products->whereIn('brand_id', $brand_ids);
         }
-        if (!empty($_GET['sortBy'])) {
-            if ($_GET['sortBy'] == 'title') {
-                $products = $products->where('status', 'active')->orderBy('title', 'ASC');
-            }
-            if ($_GET['sortBy'] == 'price') {
-                $products = $products->orderBy('price', 'ASC');
+
+        if ($request->filled('sortBy')) {
+            if ($request->sortBy === 'title') {
+                $products->orderBy('title', 'ASC');
+            } elseif ($request->sortBy === 'price') {
+                $products->orderBy('price', 'ASC');
             }
         }
 
-        if (!empty($_GET['price'])) {
-            $price = explode('-', $_GET['price']);
-            // return $price;
-            // if(isset($price[0]) && is_numeric($price[0])) $price[0]=floor(Helper::base_amount($price[0]));
-            // if(isset($price[1]) && is_numeric($price[1])) $price[1]=ceil(Helper::base_amount($price[1]));
-
-            $products->whereBetween('price', $price);
+        if ($request->filled('price')) {
+            $price = explode('-', $request->price);
+            if (count($price) === 2) {
+                $products->whereBetween('price', $price);
+            }
         }
 
         $recent_products = Product::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        // Sort by number
-        if (!empty($_GET['show'])) {
-            $products = $products->where('status', 'active')->paginate($_GET['show']);
-        } else {
-            $products = $products->where('status', 'active')->paginate(9);
-        }
-        // Sort by name , price, category
+        $perPage = $request->filled('show') ? (int) $request->show : 9;
+        $products = $products->paginate($perPage);
 
-
-        return view('frontend.pages.product-grids')->with('products', $products)->with('recent_products', $recent_products);
+        return view('frontend.pages.product-grids', compact('products', 'recent_products', 'seo'));
     }
 
-    public function productLists()
+    public function productLists(Request $request)
     {
-        $products = Product::query();
-        // dd($products);
-        $seo = Seo::orderBy('id', 'DESC')->get();
-        $seo_en = Seo_en::orderBy('id', 'DESC')->limit(1)->get();
-        $seo_ru = Seo_ru::orderBy('id', 'DESC')->get();
-        $seo_ar = Seo_ar::orderBy('id', 'DESC')->get();
+        $seo = $this->getSeo();
+        $products = Product::where('status', 'active');
 
-
-        if (!empty($_GET['category'])) {
-            $slug = explode(',', $_GET['category']);
-            // dd($slug);
-            $cat_ids = Category::select('id')->whereIn('slug', $slug)->pluck('id')->toArray();
-            // dd($cat_ids);
-            $products->whereIn('cat_id', $cat_ids)->paginate;
-            // return $products;
+        if ($request->filled('category')) {
+            $slugs = explode(',', $request->category);
+            $cat_ids = Category::whereIn('slug', $slugs)->pluck('id')->toArray();
+            $products->whereIn('cat_id', $cat_ids);
         }
 
-        if (!empty($_GET['brand'])) {
-            $slugs = explode(',', $_GET['brand']);
-            $brand_ids = Brand::select('id')->whereIn('slug', $slugs)->pluck('id')->toArray();
-            return $brand_ids;
+        if ($request->filled('brand')) {
+            $slugs = explode(',', $request->brand);
+            $brand_ids = Brand::whereIn('slug', $slugs)->pluck('id')->toArray();
             $products->whereIn('brand_id', $brand_ids);
         }
 
-        if (!empty($_GET['sortBy'])) {
-            if ($_GET['sortBy'] == 'title') {
-                $products = $products->where('status', 'active')->orderBy('title', 'ASC');
-            }
-            if ($_GET['sortBy'] == 'price') {
-                $products = $products->orderBy('price', 'ASC');
+        if ($request->filled('sortBy')) {
+            if ($request->sortBy === 'title') {
+                $products->orderBy('title', 'ASC');
+            } elseif ($request->sortBy === 'price') {
+                $products->orderBy('price', 'ASC');
             }
         }
 
         $recent_products = Product::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        // Sort by number
-        if (!empty($_GET['show'])) {
-            $products = $products->where('status', 'active')->paginate($_GET['show']);
-        } else {
-            $products = $products->where('status', 'active')->get();
-        }
-        // Sort by name , price, category
 
-        return view('frontend.pages.urun-listesi')
-            ->with('products', $products)
-            ->with('recent_products', $recent_products)
-            ->with('seo', $seo)
-            ->with('seo_en', $seo_en)
-            ->with('seo_ru', $seo_ru)
-            ->with('seo_ar', $seo_ar);
+        if ($request->filled('show')) {
+            $products = $products->paginate((int) $request->show);
+        } else {
+            $products = $products->get();
+        }
+
+        return view('frontend.pages.urun-listesi', compact('products', 'recent_products', 'seo'));
     }
 
     public function productFilter(Request $request)
     {
         $data = $request->all();
-        // return $data;
-        $showURL = "";
-        if (!empty($data['show'])) {
-            $showURL .= '&show=' . $data['show'];
+
+        $showURL = !empty($data['show']) ? '&show=' . $data['show'] : '';
+        $sortByURL = !empty($data['sortBy']) ? '&sortBy=' . $data['sortBy'] : '';
+        $catURL = !empty($data['category']) ? '&category=' . implode(',', $data['category']) : '';
+        $brandURL = !empty($data['brand']) ? '&brand=' . implode(',', $data['brand']) : '';
+        $priceRangeURL = !empty($data['price_range']) ? '&price=' . $data['price_range'] : '';
+
+        $queryString = $catURL . $brandURL . $priceRangeURL . $showURL . $sortByURL;
+
+        if ($request->is('e-shop.loc/product-grids')) {
+            return redirect()->route('product-grids', $queryString);
         }
 
-        $sortByURL = '';
-        if (!empty($data['sortBy'])) {
-            $sortByURL .= '&sortBy=' . $data['sortBy'];
-        }
-
-        $catURL = "";
-        if (!empty($data['category'])) {
-            foreach ($data['category'] as $category) {
-                if (empty($catURL)) {
-                    $catURL .= '&category=' . $category;
-                } else {
-                    $catURL .= ',' . $category;
-                }
-            }
-        }
-
-        $brandURL = "";
-        if (!empty($data['brand'])) {
-            foreach ($data['brand'] as $brand) {
-                if (empty($brandURL)) {
-                    $brandURL .= '&brand=' . $brand;
-                } else {
-                    $brandURL .= ',' . $brand;
-                }
-            }
-        }
-        // return $brandURL;
-
-        $priceRangeURL = "";
-        if (!empty($data['price_range'])) {
-            $priceRangeURL .= '&price=' . $data['price_range'];
-        }
-        if (request()->is('e-shop.loc/product-grids')) {
-            return redirect()->route('product-grids', $catURL . $brandURL . $priceRangeURL . $showURL . $sortByURL);
-        } else {
-            return redirect()->route('product-lists', $catURL . $brandURL . $priceRangeURL . $showURL . $sortByURL);
-        }
+        return redirect()->route('product-lists', $queryString);
     }
 
     public function productCat(Request $request)
     {
-        $products = Category::getProductByCat($request->slug_tr);
-        $url_slugtr = $products->slug_tr;
+        $category = Category::getProductByCat($request->slug_tr);
+        abort_if(!$category, 404);
 
-        $seo = Seo::orderBy('id', 'DESC')->get();
-        return view('frontend.pages.product-lists')
-            ->with('products', $products->products)
-            ->with('product', $products)
-            ->with('url_slug', $url_slugtr)
-            ->with('seo', $seo);
+        $seo = $this->getSeo();
+
+        return view('frontend.pages.product-lists', [
+            'products' => $category->products,
+            'product' => $category,
+            'url_slug' => $category->slug_tr,
+            'seo' => $seo,
+        ]);
     }
 
     public function productCatEn(Request $request)
     {
-        $products = Category::getProductByCatEn($request->slug_en);
-        $url_slugen = $products->slug_en;
+        $category = Category::getProductByCatEn($request->slug_en);
+        abort_if(!$category, 404);
 
-        $seo_en = Seo_en::orderBy('id', 'DESC')->limit(1)->get();
-        return view('frontend.pages.product-lists')
-            ->with('products', $products->products)
-            ->with('product', $products)
-            ->with('url_slug', $url_slugen)
-            ->with('seo', $seo_en);
+        $seo = $this->getSeo();
+
+        return view('frontend.pages.product-lists', [
+            'products' => $category->products,
+            'product' => $category,
+            'url_slug' => $category->slug_en,
+            'seo' => $seo,
+        ]);
     }
 
     public function productCatRu(Request $request)
     {
-        $products = Category::getProductByCatRu($request->slug_ru);
-        $url_slugru = $products->slug_ru;
+        $category = Category::getProductByCatRu($request->slug_ru);
+        abort_if(!$category, 404);
 
-        $seo_ru = Seo_ru::orderBy('id', 'DESC')->limit(1)->get();
-        return view('frontend.pages.product-lists')
-            ->with('products', $products->products)
-            ->with('product', $products)
-            ->with('url_slug', $url_slugru)
-            ->with('seo', $seo_ru);
+        $seo = $this->getSeo();
+
+        return view('frontend.pages.product-lists', [
+            'products' => $category->products,
+            'product' => $category,
+            'url_slug' => $category->slug_ru,
+            'seo' => $seo,
+        ]);
     }
 
     public function productCatAr(Request $request)
     {
-        $products = Category::getProductByCatAr($request->slug_ar);
-        $url_slugar = $products->slug_ar;
+        $category = Category::getProductByCatAr($request->slug_ar);
+        abort_if(!$category, 404);
 
-        $seo_ar = Seo_ar::orderBy('id', 'DESC')->limit(1)->get();
-        return view('frontend.pages.product-lists')
-            ->with('products', $products->products)
-            ->with('product', $products)
-            ->with('url_slug', $url_slugar)
-            ->with('seo', $seo_ar);
+        $seo = $this->getSeo();
+
+        return view('frontend.pages.product-lists', [
+            'products' => $category->products,
+            'product' => $category,
+            'url_slug' => $category->slug_ar,
+            'seo' => $seo,
+        ]);
     }
 
     public function productSubCat(Request $request)
     {
-        $products = Category::getProductBySubCat($request->sub_slug);
-        // return $products;
-        $recent_products = Product::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $category = Category::getProductBySubCat($request->sub_slug);
+        abort_if(!$category, 404);
 
-        if (request()->is('e-shop.loc/product-grids')) {
-            return view('frontend.pages.product-grids')->with('products', $products->sub_products)->with('recent_products', $recent_products);
-        } else {
-            return view('frontend.pages.product-lists')->with('products', $products->sub_products)->with('recent_products', $recent_products);
+        $seo = $this->getSeo();
+        $recent_products = Product::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $products = $category->sub_products;
+
+        if ($request->is('e-shop.loc/product-grids')) {
+            return view('frontend.pages.product-grids', compact('products', 'recent_products', 'seo'));
         }
+
+        return view('frontend.pages.product-lists', compact('products', 'recent_products', 'seo'));
     }
 
-    public function blog()
+    /* =========================================================================
+       BLOG LİSTELEME, DETAY, ARAMA, KATEGORİ VE ETİKETLER
+       ========================================================================= */
+
+    public function blog(Request $request)
     {
-        $post = Post::query();
+        $seo = $this->getSeo();
+        $post = Post::where('status', 'active');
 
-        $seo = Seo::orderBy('id', 'DESC')->get();
-        $seo_en = Seo_en::orderBy('id', 'DESC')->limit(1)->get();
-        $seo_ru = Seo_ru::orderBy('id', 'DESC')->get();
-        $seo_ar = Seo_ar::orderBy('id', 'DESC')->get();
-
-        if (!empty($_GET['category'])) {
-            $slug = explode(',', $_GET['category']);
-            // dd($slug);
-            $cat_ids = PostCategory::select('id')->whereIn('slug', $slug)->pluck('id')->toArray();
-            return $cat_ids;
+        if ($request->filled('category')) {
+            $slugs = explode(',', $request->category);
+            $cat_ids = PostCategory::whereIn('slug', $slugs)->pluck('id')->toArray();
             $post->whereIn('post_cat_id', $cat_ids);
-            // return $post;
-        }
-        if (!empty($_GET['tag'])) {
-            $slug = explode(',', $_GET['tag']);
-            // dd($slug);
-            $tag_ids = PostTag::select('id')->whereIn('slug', $slug)->pluck('id')->toArray();
-            // return $tag_ids;
-            $post->where('post_tag_id', $tag_ids);
-            // return $post;
         }
 
-        if (!empty($_GET['show'])) {
-            $post = $post->where('status', 'active')->orderBy('id', 'DESC')->paginate($_GET['show']);
-        } else {
-            $post = $post->where('status', 'active')->orderBy('id', 'DESC')->paginate(9);
+        if ($request->filled('tag')) {
+            $slugs = explode(',', $request->tag);
+            $tag_ids = PostTag::whereIn('slug', $slugs)->pluck('id')->toArray();
+            $post->whereIn('post_tag_id', $tag_ids);
         }
-        // $post=Post::where('status','active')->paginate(8);
-        //dd($post);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        return view('frontend.pages.blog')
-            ->with('posts', $post)
-            ->with('seo', $seo)
-            ->with('seo_en', $seo_en)
-            ->with('seo_ru', $seo_ru)
-            ->with('seo_ar', $seo_ar)
-            ->with('recent_posts', $rcnt_post);
+
+        $perPage = $request->filled('show') ? (int) $request->show : 9;
+        $posts = $post->orderBy('id', 'DESC')->paginate($perPage);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'seo', 'recent_posts'));
     }
 
     public function blogDetail(string $locale, $slug_en)
     {
+        $seo = $this->getSeo();
+        $post = Post::getPostBySlugEn($slug_en);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
 
-        $seo_en = Seo_en::orderBy('id', 'DESC')->limit(1)->get();
-
-        $post_en = Post::getPostBySlugEn($slug_en);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        // return $post;
-        return view('frontend.pages.blog-detail')
-            ->with('post', $post_en)
-            ->with('seo', $seo_en)
-            ->with('recent_posts', $rcnt_post)
-            ->with('locale', $locale);
+        return view('frontend.pages.blog-detail', compact('post', 'seo', 'recent_posts', 'locale'));
     }
 
     public function blogDetay(string $locale, $slug_tr)
     {
-        $post_tr = Post::getPostBySlugTr($slug_tr);
-        $seo = Seo::orderBy('id', 'DESC')->get();
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        // return $post;
-        return view('frontend.pages.blog-detail')
-            ->with('post', $post_tr)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo', $seo)
-            ->with('locale', $locale);
+        $seo = $this->getSeo();
+        $post = Post::getPostBySlugTr($slug_tr);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog-detail', compact('post', 'seo', 'recent_posts', 'locale'));
     }
 
     public function blogDetailRu(string $locale, $slug_ru)
     {
-        $post_ru = Post::getPostBySlugRu($slug_ru);
-        $seo_ru = Seo_ru::orderBy('id', 'DESC')->get();
+        $seo = $this->getSeo();
+        $post = Post::getPostBySlugRu($slug_ru);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
 
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        // return $post;
-        return view('frontend.pages.blog-detail')
-            ->with('post', $post_ru)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo', $seo_ru)
-            ->with('locale', $locale);
+        return view('frontend.pages.blog-detail', compact('post', 'seo', 'recent_posts', 'locale'));
     }
 
     public function blogDetailAr(string $locale, $slug_ar)
     {
-        $post_ar = Post::getPostBySlugAr($slug_ar);
-        $seo_ar = Seo_ar::orderBy('id', 'DESC')->get();
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        // return $post;
-        return view('frontend.pages.blog-detail')
-            ->with('post', $post_ar)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo', $seo_ar)
-            ->with('locale', $locale);
+        $seo = $this->getSeo();
+        $post = Post::getPostBySlugAr($slug_ar);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog-detail', compact('post', 'seo', 'recent_posts', 'locale'));
     }
 
     public function blogSearch(Request $request)
     {
-        $seo = Seo::orderBy('id', 'DESC')->get();
-        $seo_ru = Seo_ru::orderBy('id', 'DESC')->get();
-        $seo_ar = Seo_ar::orderBy('id', 'DESC')->get();
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        $posts = Post::orwhere('title_tr', 'like', '%' . $request->search . '%')
-            ->orwhere('quote_tr', 'like', '%' . $request->search . '%')
-            ->orwhere('summary_tr', 'like', '%' . $request->search . '%')
-            ->orwhere('description_tr', 'like', '%' . $request->search . '%')
-            ->orwhere('slug_tr', 'like', '%' . $request->search . '%')
+        $seo = $this->getSeo();
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $term = '%' . $request->search . '%';
+
+        $posts = Post::where('status', 'active')
+            ->where(function ($query) use ($term) {
+                $query->where('title_tr', 'like', $term)
+                    ->orWhere('quote_tr', 'like', $term)
+                    ->orWhere('summary_tr', 'like', $term)
+                    ->orWhere('description_tr', 'like', $term)
+                    ->orWhere('slug_tr', 'like', $term);
+            })
             ->orderBy('id', 'DESC')
             ->paginate(8);
-        return view('frontend.pages.blog')
-            ->with('posts', $posts)
-            ->with('seo', $seo)
-            ->with('recent_posts', $rcnt_post);
+
+        return view('frontend.pages.blog', compact('posts', 'seo', 'recent_posts'));
     }
 
     public function blogSearchEn(Request $request)
     {
-        $seo_en = Seo_en::orderBy('id', 'DESC')->get();
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        $posts = Post::orwhere('title_en', 'like', '%' . $request->search . '%')
-            ->orwhere('quote_en', 'like', '%' . $request->search . '%')
-            ->orwhere('summary_en', 'like', '%' . $request->search . '%')
-            ->orwhere('description_en', 'like', '%' . $request->search . '%')
-            ->orwhere('slug_en', 'like', '%' . $request->search . '%')
+        $seo = $this->getSeo();
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $term = '%' . $request->search . '%';
+
+        $posts = Post::where('status', 'active')
+            ->where(function ($query) use ($term) {
+                $query->where('title_en', 'like', $term)
+                    ->orWhere('quote_en', 'like', $term)
+                    ->orWhere('summary_en', 'like', $term)
+                    ->orWhere('description_en', 'like', $term)
+                    ->orWhere('slug_en', 'like', $term);
+            })
             ->orderBy('id', 'DESC')
             ->paginate(8);
-        return view('frontend.pages.blog')
-            ->with('posts', $posts)
-            ->with('seo_en', $seo_en)
-            ->with('recent_posts', $rcnt_post);
+
+        return view('frontend.pages.blog', compact('posts', 'seo', 'recent_posts'));
     }
 
     public function blogSearchRU(Request $request)
     {
-        $seo_ru = Seo_ru::orderBy('id', 'DESC')->get();
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        $posts = Post::orwhere('title_ru', 'like', '%' . $request->search . '%')
-            ->orwhere('quote_ru', 'like', '%' . $request->search . '%')
-            ->orwhere('summary_ru', 'like', '%' . $request->search . '%')
-            ->orwhere('description_ru', 'like', '%' . $request->search . '%')
-            ->orwhere('slug_ru', 'like', '%' . $request->search . '%')
+        $seo = $this->getSeo();
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $term = '%' . $request->search . '%';
+
+        $posts = Post::where('status', 'active')
+            ->where(function ($query) use ($term) {
+                $query->where('title_ru', 'like', $term)
+                    ->orWhere('quote_ru', 'like', $term)
+                    ->orWhere('summary_ru', 'like', $term)
+                    ->orWhere('description_ru', 'like', $term)
+                    ->orWhere('slug_ru', 'like', $term);
+            })
             ->orderBy('id', 'DESC')
             ->paginate(8);
-        return view('frontend.pages.blog')
-            ->with('posts', $posts)
-            ->with('seo_ru', $seo_ru)
-            ->with('recent_posts', $rcnt_post);
+
+        return view('frontend.pages.blog', compact('posts', 'seo', 'recent_posts'));
     }
+
     public function blogSearchAr(Request $request)
     {
-        $seo_ar = Seo_ar::orderBy('id', 'DESC')->get();
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        $posts = Post::orwhere('title_ar', 'like', '%' . $request->search . '%')
-            ->orwhere('quote_ar', 'like', '%' . $request->search . '%')
-            ->orwhere('summary_ar', 'like', '%' . $request->search . '%')
-            ->orwhere('description_ar', 'like', '%' . $request->search . '%')
-            ->orwhere('slug_ar', 'like', '%' . $request->search . '%')
+        $seo = $this->getSeo();
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $term = '%' . $request->search . '%';
+
+        $posts = Post::where('status', 'active')
+            ->where(function ($query) use ($term) {
+                $query->where('title_ar', 'like', $term)
+                    ->orWhere('quote_ar', 'like', $term)
+                    ->orWhere('summary_ar', 'like', $term)
+                    ->orWhere('description_ar', 'like', $term)
+                    ->orWhere('slug_ar', 'like', $term);
+            })
             ->orderBy('id', 'DESC')
             ->paginate(8);
-        return view('frontend.pages.blog')
-            ->with('posts', $posts)
-            ->with('seo_ar', $seo_ar)
-            ->with('recent_posts', $rcnt_post);
+
+        return view('frontend.pages.blog', compact('posts', 'seo', 'recent_posts'));
     }
 
     public function blogFilter(Request $request)
     {
         $data = $request->all();
-        // return $data;
-        $catURL = "";
-        if (!empty($data['category'])) {
-            foreach ($data['category'] as $category) {
-                if (empty($catURL)) {
-                    $catURL .= '&category=' . $category;
-                } else {
-                    $catURL .= ',' . $category;
-                }
-            }
-        }
+        $catURL = !empty($data['category']) ? '&category=' . implode(',', $data['category']) : '';
+        $tagURL = !empty($data['tag']) ? '&tag=' . implode(',', $data['tag']) : '';
 
-        $tagURL = "";
-        if (!empty($data['tag'])) {
-            foreach ($data['tag'] as $tag) {
-                if (empty($tagURL)) {
-                    $tagURL .= '&tag=' . $tag;
-                } else {
-                    $tagURL .= ',' . $tag;
-                }
-            }
-        }
-        // return $tagURL;
-        // return $catURL;
         return redirect()->route('blog', $catURL . $tagURL);
     }
 
-    //? Blog Kategorileri
+    // Blog Kategorileri
     public function blogByCategory(string $locale, Request $request)
     {
-        $seo_en = Seo_en::orderBy('id', 'DESC')->limit(1)->get();
-        $post = PostCategory::getBlogByCategoryEN($request->slug_en);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $seo = $this->getSeo();
+        $category = PostCategory::getBlogByCategoryEN($request->slug_en);
+        abort_if(!$category, 404);
 
-        return view('frontend.pages.blog')
-            ->with('posts', $post->post)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo_en', $seo_en)
-            ->with('locale', $locale);
+        $posts = $category->post;
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'recent_posts', 'seo', 'locale'));
     }
 
     public function blogByCategoryTr(string $locale, Request $request)
     {
-        $seo = Seo::orderBy('id', 'DESC')->get();
-        $post = PostCategory::getBlogByCategoryTR($request->slug_tr);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $seo = $this->getSeo();
+        $category = PostCategory::getBlogByCategoryTR($request->slug_tr);
+        abort_if(!$category, 404);
 
-        return view('frontend.pages.blog')
-            ->with('posts', $post->post)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo', $seo)
-            ->with('locale', $locale);
+        $posts = $category->post;
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'recent_posts', 'seo', 'locale'));
     }
 
     public function blogByCategoryRu(string $locale, Request $request)
     {
-        $seo_ru = Seo_ru::orderBy('id', 'DESC')->get();
-        $post = PostCategory::getBlogByCategoryRU($request->slug_ru);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $seo = $this->getSeo();
+        $category = PostCategory::getBlogByCategoryRU($request->slug_ru);
+        abort_if(!$category, 404);
 
-        return view('frontend.pages.blog')
-            ->with('posts', $post->post)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo_ru', $seo_ru)
-            ->with('locale', $locale);
+        $posts = $category->post;
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'recent_posts', 'seo', 'locale'));
     }
 
     public function blogByCategoryAr(string $locale, Request $request)
     {
-        $seo_ar = Seo_ar::orderBy('id', 'DESC')->get();
-        $post = PostCategory::getBlogByCategoryAR($request->slug_ar);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+        $seo = $this->getSeo();
+        $category = PostCategory::getBlogByCategoryAR($request->slug_ar);
+        abort_if(!$category, 404);
 
-        return view('frontend.pages.blog')
-            ->with('posts', $post->post)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo_ar', $seo_ar)
-            ->with('locale', $locale);
+        $posts = $category->post;
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'recent_posts', 'seo', 'locale'));
     }
 
-
-    //! Blog Konu Başlıkları
+    // Blog Konu Başlıkları (Etiketler)
     public function blogByTagTR(string $locale, Request $request)
     {
-        $seo = Seo::orderBy('id', 'DESC')->get();
-        $post = Post::getBlogByTagTr($request->slug_tr);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        return view('frontend.pages.blog')
-            ->with('posts', $post)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo', $seo)
-            ->with('locale', $locale);
-    }
-    public function blogByTagEN(string $locale, Request $request)
-    {
-        $seo_en = Seo_en::orderBy('id', 'DESC')->limit(1)->get();
-        $post = Post::getBlogByTagEn($request->slug_en);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        return view('frontend.pages.blog')
-            ->with('posts', $post)
-            ->with('recent_posts', $rcnt_post)
-            ->with('seo_en', $seo_en)
-            ->with('locale', $locale);
-    }
-    public function blogByTagRU(string $locale, Request $request)
-    {
-        $post = Post::getBlogByTagRu($request->slug);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        return view('frontend.pages.blog')
-            ->with('posts', $post)->with('recent_posts', $rcnt_post)
-            ->with('locale', $locale);
-    }
-    public function blogByTagAR(string $locale, Request $request)
-    {
-        $post = Post::getBlogByTagAr($request->slug);
-        $rcnt_post = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
-        return view('frontend.pages.blog')
-            ->with('posts', $post)->with('recent_posts', $rcnt_post)
-            ->with('locale', $locale);
+        $seo = $this->getSeo();
+        $posts = Post::getBlogByTagTr($request->slug_tr);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'recent_posts', 'seo', 'locale'));
     }
 
-    // Login
+    public function blogByTagEN(string $locale, Request $request)
+    {
+        $seo = $this->getSeo();
+        $posts = Post::getBlogByTagEn($request->slug_en);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'recent_posts', 'seo', 'locale'));
+    }
+
+    public function blogByTagRU(string $locale, Request $request)
+    {
+        $seo = $this->getSeo();
+        $posts = Post::getBlogByTagRu($request->slug_ru ?? $request->slug);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'recent_posts', 'seo', 'locale'));
+    }
+
+    public function blogByTagAR(string $locale, Request $request)
+    {
+        $seo = $this->getSeo();
+        $posts = Post::getBlogByTagAr($request->slug_ar ?? $request->slug);
+        $recent_posts = Post::where('status', 'active')->orderBy('id', 'DESC')->limit(3)->get();
+
+        return view('frontend.pages.blog', compact('posts', 'recent_posts', 'seo', 'locale'));
+    }
+
+    /* =========================================================================
+       KULLANICI İŞLEMLERİ VE BÜLTEN
+       ========================================================================= */
+
     public function login()
     {
         return view('frontend.pages.login');
@@ -854,21 +748,22 @@ class FrontendController extends Controller
     public function loginSubmit(Request $request)
     {
         $data = $request->all();
+
         if (Auth::attempt(['email' => $data['email'], 'password' => $data['password'], 'status' => 'active'])) {
             Session::put('user', $data['email']);
-            request()->session()->flash('success', 'Successfully login');
+            $request->session()->flash('success', 'Successfully login');
             return redirect()->route('home');
-        } else {
-            request()->session()->flash('error', 'Invalid email and password pleas try again!');
-            return redirect()->back();
         }
+
+        $request->session()->flash('error', 'Invalid email and password please try again!');
+        return redirect()->back();
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
         Session::forget('user');
         Auth::logout();
-        request()->session()->flash('success', 'Logout successfully');
+        $request->session()->flash('success', 'Logout successfully');
         return back();
     }
 
@@ -876,36 +771,38 @@ class FrontendController extends Controller
     {
         return view('frontend.pages.register');
     }
+
     public function registerSubmit(Request $request)
     {
-        // return $request->all();
-        $this->validate($request, [
+        $request->validate([
             'name' => 'string|required|min:2',
             'email' => 'string|required|unique:users,email',
             'password' => 'required|min:6|confirmed',
         ]);
+
         $data = $request->all();
-        // dd($data);
         $check = $this->create($data);
-        Session::put('user', $data['email']);
+
         if ($check) {
-            request()->session()->flash('success', 'Successfully registered');
+            Session::put('user', $data['email']);
+            $request->session()->flash('success', 'Successfully registered');
             return redirect()->route('home');
-        } else {
-            request()->session()->flash('error', 'Please try again!');
-            return back();
         }
+
+        $request->session()->flash('error', 'Please try again!');
+        return back();
     }
+
     public function create(array $data)
     {
         return User::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'status' => 'active'
+            'status' => 'active',
         ]);
     }
-    // Reset password
+
     public function showResetForm()
     {
         return view('auth.passwords.old-reset');
@@ -913,18 +810,19 @@ class FrontendController extends Controller
 
     public function subscribe(Request $request)
     {
-        if (! Newsletter::isSubscribed($request->email)) {
+        if (!Newsletter::isSubscribed($request->email)) {
             Newsletter::subscribePending($request->email);
+
             if (Newsletter::lastActionSucceeded()) {
-                request()->session()->flash('success', 'Subscribed! Please check your email');
+                $request->session()->flash('success', 'Subscribed! Please check your email');
                 return redirect()->route('home');
-            } else {
-                Newsletter::getLastError();
-                return back()->with('error', 'Something went wrong! please try again');
             }
-        } else {
-            request()->session()->flash('error', 'Already Subscribed');
-            return back();
+
+            Newsletter::getLastError();
+            return back()->with('error', 'Something went wrong! please try again');
         }
+
+        $request->session()->flash('error', 'Already Subscribed');
+        return back();
     }
 }
