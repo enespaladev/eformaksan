@@ -807,22 +807,4 @@ class FrontendController extends Controller
     {
         return view('auth.passwords.old-reset');
     }
-
-    public function subscribe(Request $request)
-    {
-        if (!Newsletter::isSubscribed($request->email)) {
-            Newsletter::subscribePending($request->email);
-
-            if (Newsletter::lastActionSucceeded()) {
-                $request->session()->flash('success', 'Subscribed! Please check your email');
-                return redirect()->route('home');
-            }
-
-            Newsletter::getLastError();
-            return back()->with('error', 'Something went wrong! please try again');
-        }
-
-        $request->session()->flash('error', 'Already Subscribed');
-        return back();
-    }
 }

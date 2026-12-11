@@ -1,123 +1,421 @@
-<header class="header-fixed">
-    <div class="wrap-menu-header gradient1 trans-0-4">
-        <div class="header_container h-full">
-            <div class="wrap_header trans-0-3">
-                 <!-- Logo -->
-                <div class="logo">
-                    @php
-                        $settings=DB::table('settings')->get();
-                    @endphp 
-                    <a href="{{route('home')}}"><img src="@foreach($settings as $data) {{$data->logo}} @endforeach" alt="logo" width="146" height="90" ></a>
-                </div>
-					
-                <!-- Menu -->
-                <div class="wrap_menu p-l-0-xl">
-                    <nav class="menu">
-                        <ul class="main_menu">
-                        @if(App::getLocale()=="tr")
-                            <li><a href="{{route('home')}}">@lang('anasayfa.anasayfa')</a></li>
-							<li><a href="{{route('kurumsal')}}">@lang('anasayfa.kurumsal')</a></li>
-                            <li><a href="{{route('urunler')}}">@lang('anasayfa.urunler')</a></li>
-                            <li><a href="{{route('bayilik')}}">@lang('anasayfa.bayilik')</a></li>
-                            <li><a href="{{route('blog')}}">@lang('anasayfa.blog')</a></li>
-                            <li><a href="https://e-katalog.eformaksan.com">E-Katalog</a></li>
-                            <li><a href="{{route('iletisim')}}">@lang('anasayfa.iletisim')</a></li>
-                        @elseif(App::getLocale()=="en")
-                            <li><a href="{{route('home')}}">@lang('anasayfa.anasayfa')</a></li>
-                            <li><a href="{{route('corporate')}}">@lang('anasayfa.kurumsal')</a></li>
-                            <li><a href="{{route('product-lists')}}">@lang('anasayfa.urunler')</a></li>
-                            <li><a href="{{route('bayilik')}}">@lang('anasayfa.bayilik')</a></li>
-                            <li><a href="{{route('blog')}}">@lang('anasayfa.blog')</a></li>
-                            <li><a href="https://e-katalog.eformaksan.com">E-Catalog</a></li>
-                            <li><a href="{{route('contact')}}">@lang('anasayfa.iletisim')</a></li>
-                        @elseif(App::getLocale()=="ru")
-                            <li><a href="{{route('home')}}">@lang('anasayfa.anasayfa')</a></li>
-                            <li><a href="{{route('corporate-ru')}}">@lang('anasayfa.kurumsal')</a></li>
-                            <li><a href="{{route('product-lists-ru')}}">@lang('anasayfa.urunler')</a></li>
-                            <li><a href="{{route('bayilik')}}">@lang('anasayfa.bayilik')</a></li>
-                            <li><a href="{{route('blog-ru')}}">@lang('anasayfa.blog')</a></li>
-                            <li><a href="https://e-katalog.eformaksan.com">электронный каталог</a></li>
-                            <li><a href="{{route('contact-ru')}}">@lang('anasayfa.iletisim')</a></li>
-                        @elseif(App::getLocale()=="ar") 
-                            <li><a href="{{route('home')}}">@lang('anasayfa.anasayfa')</a></li>
-                            <li><a href="{{route('corporate-ar')}}">@lang('anasayfa.kurumsal')</a></li>
-                            <li><a href="{{route('product-lists-ar')}}">@lang('anasayfa.urunler')</a></li>
-                            <li><a href="{{route('bayilik')}}">@lang('anasayfa.bayilik')</a></li>
-                            <li><a href="{{route('blog-ar')}}">@lang('anasayfa.blog')</a></li>
-                            <li><a href="https://e-katalog.eformaksan.com">الكتالوج الإ</a></li>
-                            <li><a href="{{route('contact-ar')}}">@lang('anasayfa.iletisim')</a></li>
+@php
+    $locale = App::getLocale();
+    $settings = DB::table('settings')->first();
+
+    $routes = [
+        'tr' => ['corp' => 'kurumsal', 'prod' => 'urunler', 'blog' => 'blog', 'hr' => 'insan-kaynaklari', 'contact' => 'iletisim', 'cat' => 'E-Katalog'],
+        'en' => ['corp' => 'corporate', 'prod' => 'product-lists', 'blog' => 'blog', 'hr' => 'human-resource', 'contact' => 'contact', 'cat' => 'E-Catalog'],
+        'ru' => ['corp' => 'corporate-ru', 'prod' => 'product-lists-ru', 'blog' => 'blog-ru', 'hr' => 'human-resource-ru', 'contact' => 'contact-ru', 'cat' => 'электронный каталог'],
+        'ar' => ['corp' => 'corporate-ar', 'prod' => 'product-lists-ar', 'blog' => 'blog-ar', 'hr' => 'human-resource-ar', 'contact' => 'contact-ar', 'cat' => 'الكتالوج الإلكتروني'],
+    ];
+
+    $r = $routes[$locale] ?? $routes['tr'];
+
+    $menuItems = [
+        ['label' => __('anasayfa.anasayfa'), 'url' => route('home'), 'active' => request()->routeIs('home')],
+        ['label' => __('anasayfa.kurumsal'), 'url' => route($r['corp']), 'active' => request()->routeIs($r['corp'])],
+        ['label' => __('anasayfa.urunler'), 'url' => route($r['prod']), 'active' => request()->routeIs($r['prod'])],
+        ['label' => __('anasayfa.bayilik'), 'url' => route('bayilik'), 'active' => request()->routeIs('bayilik')],
+        ['label' => __('anasayfa.blog'), 'url' => route($r['blog']), 'active' => request()->routeIs($r['blog'])],
+        ['label' => $r['cat'], 'url' => 'https://e-katalog.eformaksan.com', 'external' => true, 'active' => false],
+        ['label' => __('anasayfa.insankaynaklari'), 'url' => route($r['hr']), 'active' => request()->routeIs($r['hr'])],
+        ['label' => __('anasayfa.iletisim'), 'url' => route($r['contact']), 'active' => request()->routeIs($r['contact'])],
+    ];
+@endphp
+
+<div class="ef-wrapper" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}">
+    <!-- Fixed Header -->
+    <header id="efHeader" class="ef-header">
+        <div class="ef-container">
+            <!-- Logo -->
+            <a href="{{ route('home') }}" class="ef-logo">
+                <img src="{{ $settings->logo ?? '' }}" alt="Logo">
+            </a>
+
+            <!-- Masaüstü Menü -->
+            <nav class="ef-nav">
+                @foreach($menuItems as $item)
+                    <a href="{{ $item['url'] }}"
+                       @if(!empty($item['external'])) target="_blank" rel="noopener noreferrer" @endif
+                       class="ef-nav-link {{ $item['active'] ? 'is-active' : '' }}">
+                        <span>{{ $item['label'] }}</span>
+                        @if(!empty($item['external']))
+                            <i class="fa-solid fa-arrow-up-right-from-square ef-ext-icon"></i>
                         @endif
-                        </ul>
-					</nav>
-				</div>
-				
-				<div class="header-iletisim">
-                    @if(App::getLocale()=="tr")
-                        <i class="fa-solid fa-cubes"></i>
-                        <a href="{{route('urunler')}}">@lang('anasayfa.urunler')</a>
-                    @elseif(App::getLocale()=="en")
-                        <i class="fa-solid fa-cubes"></i>
-                        <a href="{{route('product-lists')}}">@lang('anasayfa.urunler')</a>
-                    @elseif(App::getLocale()=="ru")
-                        <i class="fa-solid fa-cubes"></i>
-                        <a href="{{route('product-lists-ru')}}">@lang('anasayfa.urunler')</a>
-                    @elseif(App::getLocale()=="ar")
-                        <i class="fa-solid fa-cubes"></i>
-                        <a href="{{route('product-lists-ar')}}">@lang('anasayfa.urunler')</a>
-                    @endif
+                    </a>
+                @endforeach
+            </nav>
+
+            <!-- Sağ Aksiyonlar -->
+            <div class="ef-actions">
+                <!-- Masaüstü Ürünler CTA -->
+                <a href="{{ route($r['prod']) }}" class="ef-cta-btn ef-desktop-only">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span>@lang('anasayfa.urunler')</span>
+                </a>
+
+                <!-- Dil Seçici -->
+                <div class="ef-lang">
+                    @include('frontend.partials.language-switcher')
                 </div>
-				
-				@include('frontend.partials.language-switcher')
-                
-                <div class="social flex-w flex-l-m p-r-20">
-                    <button type="button" name="btn-show-sidebar" role="button" aria-label="show-sidebar" class="btn-show-sidebar m-l-33 trans-0-4"></button>
-                </div>
+
+                <!-- Mobil Hamburger Butonu -->
+                <button type="button" id="efOpenSidebar" aria-label="Menüyü Aç" class="ef-burger-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
             </div>
         </div>
-    </div>
-</header>
+    </header>
 
-<!-- Sidebar Başlangıç -->
-<aside class="sidebar trans-0-4">
-    <button type="button" name="btn-hide-sidebar" role="button" aria-label="hide-sidebar" class="btn-hide-sidebar fa-solid fa-square-xmark color0-hov trans-0-4"></button>
-    <ul class="menu-sidebar p-t-70 p-b-40">
-        @if(App::getLocale()=="tr")
-            <li class="side-item t-center m-b-13"><a href="{{route('home')}}" class="c-black txt19">@lang('anasayfa.anasayfa')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('kurumsal')}}" class="c-black txt19">@lang('anasayfa.kurumsal')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('urunler')}}" class="c-black txt19">@lang('anasayfa.urunler')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('bayilik')}}" class="c-black txt19">@lang('anasayfa.bayilik')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('blog')}}" class="c-black txt19">@lang('anasayfa.blog')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('insan-kaynaklari')}}" class="c-black txt19">@lang('anasayfa.insankaynaklari')</a></li>
-            <li class="side-item t-center m-b-33"><a href="{{route('iletisim')}}" class="c-black txt19">@lang('anasayfa.iletisim')</a></li>
-            <li class="side-item t-center m-b-33"><a href="https://e-katalog.eformaksan.com" class="c-black txt19">E-Katalog</a></li>
-        @elseif(App::getLocale()=="en")    
-            <li class="side-item t-center m-b-13"><a href="{{route('home')}}" class="c-black txt19">@lang('anasayfa.anasayfa')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('corporate')}}" class="c-black txt19">@lang('anasayfa.kurumsal')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('product-lists')}}" class="c-black txt19">@lang('anasayfa.urunler')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('bayilik')}}" class="c-black txt19">@lang('anasayfa.bayilik')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('blog')}}" class="c-black txt19">@lang('anasayfa.blog')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('human-resource')}}" class="c-black txt19">@lang('anasayfa.insankaynaklari')</a></li>
-            <li class="side-item t-center m-b-33"><a href="{{route('contact')}}" class="c-black txt19">@lang('anasayfa.iletisim')</a></li>
-            <li class="side-item t-center m-b-33"><a href="https://e-katalog.eformaksan.com" class="c-black txt19">E-Catalog</a></li>
-        @elseif(App::getLocale()=="ru")    
-            <li class="side-item t-center m-b-13"><a href="{{route('home')}}" class="c-black txt19">@lang('anasayfa.anasayfa')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('corporate-ru')}}" class="c-black txt19">@lang('anasayfa.kurumsal')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('product-lists-ru')}}" class="c-black txt19">@lang('anasayfa.urunler')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('bayilik')}}" class="c-black txt19">@lang('anasayfa.bayilik')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('blog-ru')}}" class="c-black txt19">@lang('anasayfa.blog')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('human-resource-ru')}}" class="c-black txt19">@lang('anasayfa.insankaynaklari')</a></li>
-            <li class="side-item t-center m-b-33"><a href="{{route('contact-ru')}}" class="c-black txt19">@lang('anasayfa.iletisim')</a></li>
-            <li class="side-item t-center m-b-33"><a href="https://e-katalog.eformaksan.com" class="c-black txt19">электронный каталог</a></li>
-        @elseif(App::getLocale()=="ar")    
-            <li class="side-item t-center m-b-13"><a href="{{route('home')}}" class="c-black txt19">@lang('anasayfa.anasayfa')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('corporate-ar')}}" class="c-black txt19">@lang('anasayfa.kurumsal')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('product-lists-ar')}}" class="c-black txt19">@lang('anasayfa.urunler')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('bayilik')}}" class="c-black txt19">@lang('anasayfa.bayilik')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('blog-ar')}}" class="c-black txt19">@lang('anasayfa.blog')</a></li>
-            <li class="side-item t-center m-b-13"><a href="{{route('human-resource-ar')}}" class="c-black txt19">@lang('anasayfa.insankaynaklari')</a></li>
-            <li class="side-item t-center m-b-33"><a href="{{route('contact-ar')}}" class="c-black txt19">@lang('anasayfa.iletisim')</a></li>
-            <li class="side-item t-center m-b-33"><a href="https://e-katalog.eformaksan.com" class="c-black txt19">الكتالوج الإلكتروني</a></li>
-        @endif
-	</ul>	
-</aside>
+    <!-- Arka Plan Karartma -->
+    <div id="efBackdrop" class="ef-backdrop"></div>
 
+    <!-- Mobil Yan Menü (Sidebar) -->
+    <aside id="efSidebar" class="ef-sidebar" aria-hidden="true">
+        <div class="ef-sidebar-inner">
+            <!-- Üst Bar -->
+            <div class="ef-sidebar-top">
+                <img src="{{ $settings->logo ?? '' }}" alt="Logo">
+                <button type="button" id="efCloseSidebar" aria-label="Menüyü Kapat" class="ef-close-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Mobil Üst Hızlı Buton -->
+            <div class="ef-sidebar-cta-wrap">
+                <a href="{{ route($r['prod']) }}" class="ef-cta-btn ef-w-full">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span>@lang('anasayfa.urunler')</span>
+                </a>
+            </div>
+
+            <!-- Menü Linkleri -->
+            <nav class="ef-sidebar-nav">
+                @foreach($menuItems as $item)
+                    <a href="{{ $item['url'] }}"
+                       @if(!empty($item['external'])) target="_blank" rel="noopener noreferrer" @endif
+                       class="ef-sidebar-link {{ $item['active'] ? 'is-active' : '' }}">
+                        <span>{{ $item['label'] }}</span>
+                        <i class="fa-solid {{ !empty($item['external']) ? 'fa-arrow-up-right-from-square' : ($locale === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right') }}"></i>
+                    </a>
+                @endforeach
+            </nav>
+        </div>
+    </aside>
+</div>
+
+<style>
+    :root {
+        --ef-primary: #d97706;       /* Marka ana vurgu rengi */
+        --ef-primary-soft: #fffbeb;
+        --ef-dark: #0f172a;
+        --ef-text: #334155;
+        --ef-border: #e2e8f0;
+    }
+
+    .ef-wrapper * {
+        box-sizing: border-box;
+    }
+
+    /* Header Ana Yapı */
+    .ef-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 9990;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--ef-border);
+        padding: 12px 0;
+        transition: padding 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ef-header.is-scrolled {
+        padding: 8px 0;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .ef-container {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    /* Logo */
+    .ef-logo {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    .ef-logo img {
+        height: 44px;
+        width: auto;
+        max-width: 140px;
+        object-fit: contain;
+    }
+
+    /* Masaüstü Menü */
+    .ef-nav {
+        display: none;
+        align-items: center;
+        gap: 2px;
+    }
+    .ef-nav-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 11px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--ef-text);
+        text-decoration: none;
+        border-radius: 8px;
+        white-space: nowrap;
+        transition: color 0.2s, background 0.2s;
+    }
+    .ef-nav-link:hover {
+        color: var(--ef-primary);
+        background: #f8fafc;
+    }
+    .ef-nav-link.is-active {
+        color: var(--ef-primary);
+        background: var(--ef-primary-soft);
+        font-weight: 600;
+    }
+    .ef-ext-icon {
+        font-size: 10px;
+        opacity: 0.65;
+    }
+
+    /* Sağ Aksiyonlar */
+    .ef-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .ef-lang {
+        margin-right: 10px;
+    }
+
+    .ef-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        background: var(--ef-dark);
+        color: #ffffff !important;
+        font-size: 13.5px;
+        font-weight: 600;
+        border-radius: 10px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background 0.2s;
+    }
+    .ef-cta-btn i {
+        color: #fbbf24;
+    }
+    .ef-cta-btn:hover {
+        background: var(--ef-primary);
+    }
+    .ef-cta-btn:hover i {
+        color: #ffffff;
+    }
+    .ef-desktop-only {
+        display: none;
+    }
+
+    /* Mobil Burger Butonu */
+    .ef-burger-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--ef-border);
+        background: #ffffff;
+        color: var(--ef-dark);
+        font-size: 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .ef-burger-btn:hover,
+    .ef-burger-btn:active {
+        background: #f8fafc;
+        color: var(--ef-primary);
+        border-color: var(--ef-primary);
+    }
+
+    /* Masaüstü Breakpoint (1140px ve üzeri) */
+    @media (min-width: 1140px) {
+        .ef-container { padding: 0 24px; }
+        .ef-logo img { height: 52px; max-width: 160px; }
+        .ef-nav { display: flex; }
+        .ef-desktop-only { display: inline-flex; }
+        .ef-burger-btn { display: none; }
+    }
+
+    /* Backdrop (Karartma) */
+    .ef-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(2px);
+        z-index: 9995;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .ef-backdrop.is-visible {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Mobil Yan Menü (Sidebar) */
+    .ef-sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 85%;
+        max-width: 340px;
+        height: 100dvh;
+        background: #ffffff;
+        z-index: 9999;
+        box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+        transform: translateX(100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow-y: auto;
+    }
+    [dir="rtl"] .ef-sidebar {
+        right: auto;
+        left: 0;
+        transform: translateX(-100%);
+        box-shadow: 8px 0 30px rgba(0, 0, 0, 0.15);
+    }
+    .ef-sidebar.is-open {
+        transform: translateX(0) !important;
+    }
+
+    .ef-sidebar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--ef-border);
+    }
+    .ef-sidebar-top img {
+        height: 40px;
+        width: auto;
+    }
+    .ef-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--ef-border);
+        background: #f8fafc;
+        color: var(--ef-dark);
+        font-size: 18px;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+    .ef-close-btn:hover {
+        background: #fee2e2;
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+
+    .ef-sidebar-cta-wrap {
+        padding: 16px 16px 4px 16px;
+    }
+    .ef-w-full {
+        width: 100%;
+    }
+
+    .ef-sidebar-nav {
+        padding: 12px 16px 32px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .ef-sidebar-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 16px;
+        border-radius: 10px;
+        color: var(--ef-text);
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        border-bottom: 1px solid #f8fafc;
+        transition: background 0.2s, color 0.2s;
+    }
+    .ef-sidebar-link i {
+        font-size: 12px;
+        opacity: 0.45;
+    }
+    .ef-sidebar-link:hover {
+        background: #f8fafc;
+        color: var(--ef-primary);
+    }
+    .ef-sidebar-link.is-active {
+        background: var(--ef-primary-soft);
+        color: var(--ef-primary);
+        font-weight: 600;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const header = document.getElementById('efHeader');
+    const sidebar = document.getElementById('efSidebar');
+    const backdrop = document.getElementById('efBackdrop');
+    const openBtn = document.getElementById('efOpenSidebar');
+    const closeBtn = document.getElementById('efCloseSidebar');
+
+    function openMenu() {
+        sidebar.classList.add('is-open');
+        backdrop.classList.add('is-visible');
+        sidebar.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden'; // Arka plan kaydırmasını kilitle
+    }
+
+    function closeMenu() {
+        sidebar.classList.remove('is-open');
+        backdrop.classList.remove('is-visible');
+        sidebar.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = ''; // Kaydırmayı geri aç
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (backdrop) backdrop.addEventListener('click', closeMenu);
+
+    // ESC tuşuna basınca kapat
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+            closeMenu();
+        }
+    });
+
+    // Sayfa aşağı kaydırıldığında gölge ekle
+    window.addEventListener('scroll', function () {
+        if (window.scrollY > 20) {
+            header.classList.add('is-scrolled');
+        } else {
+            header.classList.remove('is-scrolled');
+        }
+    });
+});
+</script>

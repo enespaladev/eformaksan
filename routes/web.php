@@ -127,7 +127,8 @@ Route::prefix('{locale}')
 
         // İletişim (mevcut davranış korunuyor: GET => IletisimController@index)
         foreach (['iletisim', 'contact', 'contact-ru', 'contact-ar'] as $uri) {
-            Route::resource($uri, IletisimController::class)->names(['index' => $uri]);
+            Route::get($uri, [FrontendController::class, 'iletisim'])->name($uri);
+            Route::post($uri, [IletisimController::class, 'store'])->name($uri . '.store');
         }
 
         Route::get('privacy-policy', [FrontendController::class, 'gizlilik'])->name('gizlilik-politikalari');

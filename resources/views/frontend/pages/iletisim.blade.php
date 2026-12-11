@@ -1,521 +1,754 @@
 @extends('frontend.layouts.master')
 
+@php
+    $locale = App::getLocale();
+    $settings = DB::table('settings')->first();
+    $seoData = $seo instanceof \Illuminate\Support\Collection ? $seo->first() : $seo;
+
+    $seoMap = [
+        'tr' => [
+            'route'     => route('iletisim'),
+            'title'     => $seoData->iletisim_title ?? '',
+            'desc'      => $seoData->iletisim_description ?? '',
+            'page_desc' => $settings->iletisim_aciklama ?? '',
+        ],
+        'en' => [
+            'route'     => route('contact'),
+            'title'     => $seoData->iletisim_title_en ?? '',
+            'desc'      => $seoData->iletisim_description_en ?? '',
+            'page_desc' => $settings->iletisim_aciklama_en ?? '',
+        ],
+        'ru' => [
+            'route'     => route('contact-ru'),
+            'title'     => $seoData->iletisim_title_ru ?? '',
+            'desc'      => $seoData->iletisim_description_ru ?? '',
+            'page_desc' => $settings->iletisim_aciklama_ru ?? '',
+        ],
+        'ar' => [
+            'route'     => route('contact-ar'),
+            'title'     => $seoData->iletisim_title_ar ?? '',
+            'desc'      => $seoData->iletisim_description_ar ?? '',
+            'page_desc' => $settings->iletisim_aciklama_ar ?? '',
+        ],
+    ];
+
+    $currentSeo = $seoMap[$locale] ?? $seoMap['tr'];
+
+    $departments = [
+        [
+            'title'   => __('iletisim.muhasebe'),
+            'role'    => __('iletisim.muhasebe-sorumlusu'),
+            'address' => null,
+            'phones'  => ['+90 531 557 39 40'],
+            'email'   => 'muhasebe@eformaksan.com',
+            'icon'    => 'fa-file-invoice-dollar',
+        ],
+        [
+            'title'   => __('iletisim.yonetici'),
+            'role'    => __('iletisim.yonetici'),
+            'address' => null,
+            'phones'  => ['+90 532 567 10 60'],
+            'email'   => 'sales.management@eformaksan.com',
+            'icon'    => 'fa-user-tie',
+        ],
+        [
+            'title'   => __('iletisim.bilgi'),
+            'role'    => __('iletisim.bilgi-aciklama'),
+            'address' => null,
+            'phones'  => ['+90 533 033 81 39'],
+            'email'   => 'info@eformaksan.com',
+            'icon'    => 'fa-headset',
+        ],
+    ];
+
+    if ($locale === 'ru') {
+        $departments[] = [
+            'title'   => 'Официальное представительство и сервисный центр в России',
+            'role'    => 'ООО "ПСК" ИНН 5029256572',
+            'address' => 'Московская область, город Мытищи, Волковское шоссе 8.',
+            'phones'  => ['+7 901 597-77-29', '8 800 350-89-43'],
+            'email'   => null,
+            'icon'    => 'fa-building',
+        ];
+    }
+@endphp
+
 @section('meta')
-@if(App::getLocale() == "tr")
-    @foreach ($seo as $data)
-    <title>{{$data->iletisim_title}}</title>
-        <meta name="title" content="{{$data->iletisim_title}}">
-        <meta name="description" content="{{$data->iletisim_description}}">
-        <meta property="fb:app_id" content="381881550781665">
-        <meta property="og:url" content="{{route('iletisim')}}">
-        <meta property="og:title" content="{{$data->iletisim_title}}">
-        <meta property="og:description" content="{{$data->iletisim_description}}">
-    @endforeach
-@elseif(App::getLocale() == "en")
-    @foreach ($seo_en as $data_en)
-    <title>{{$data_en->iletisim_title_en}}</title>
-		<meta name="title" content="{{$data_en->iletisim_title_en}}">
-		<meta name="description" content="{{$data_en->iletisim_description_en}}">
-		<meta property="fb:app_id" content="381881550781665">
-		<meta property="og:url" content="{{route('contact')}}">
-		<meta property="og:title" content="{{$data_en->iletisim_title_en}}">
-		<meta property="og:description" content="{{$data_en->iletisim_description_en}}">
-    @endforeach	
-@elseif(App::getLocale() == "ru")
-    @foreach ($seo_ru as $data_ru)
-    <title>{{$data_ru->insan_kaynaklari_title_ru}}</title>
-        <meta name="title" content="{{$data_ru->iletisim_title_ru}}">
-		<meta name="description" content="{{$data_ru->iletisim_description_ru}}">
-		<meta property="fb:app_id" content="381881550781665">
-		<meta property="og:url" content="{{route('contact-ru')}}">
-		<meta property="og:title" content="{{$data_ru->iletisim_title_ru}}">
-		<meta property="og:description" content="{{$data_ru->iletisim_description_ru}}">
-    @endforeach	
-@elseif(App::getLocale() == "ar")
-    @foreach ($seo_ar as $data_ar)
-    <title>{{$data_ar->insan_kaynaklari_title_ar}}</title>
-        <meta name="title" content="{{$data_ar->iletisim_title_ar}}">
-		<meta name="description" content="{{$data_ar->iletisim_description_ar}}">
-		<meta property="fb:app_id" content="381881550781665">
-		<meta property="og:url" content="{{route('contact-ar')}}">
-		<meta property="og:title" content="{{$data_ar->iletisim_title_ar}}">
-		<meta property="og:description" content="{{$data_ar->iletisim_description_ar}}">
-    @endforeach
-@endif	
-        <meta name="content-language" content="{{App::getLocale()}}"/>
-        <meta name="robots" content="all,index,follow" />
-        <meta name="googlebot" content="all,index,follow" />
-        <meta name="msnbot" content="all,index,follow" />
-        <meta name="Slurp" content="all,index,follow" />
-        <meta name="google-site-verification" content="">
-        <meta name="author" content="Efor Makina">
-        <meta name='copyright' content='©2022 @lang('anasayfa.copyright')' />
-        <link rel="canonical" href="{{route('contact')}}" />
-        <link rel="alternate" hreflang="x-default" href="{{route('contact')}}" />
-        <link rel="alternate" hreflang="tr" href="{{route('iletisim')}}" />
-        <link rel="alternate" hreflang="ru" href="{{route('contact-ru')}}" />
-        <link rel="alternate" hreflang="ar" href="{{route('contact-ar')}}" />
-        <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <title>{{ $currentSeo['title'] }}</title>
+    <meta name="title" content="{{ $currentSeo['title'] }}">
+    <meta name="description" content="{{ $currentSeo['desc'] }}">
+    <meta property="fb:app_id" content="381881550781665">
+    <meta property="og:url" content="{{ $currentSeo['route'] }}">
+    <meta property="og:title" content="{{ $currentSeo['title'] }}">
+    <meta property="og:description" content="{{ $currentSeo['desc'] }}">
+    <meta name="content-language" content="{{ $locale }}"/>
+    <meta name="robots" content="all,index,follow" />
+    <meta name="author" content="Efor Makina">
+    <meta name="copyright" content="©{{ date('Y') }} @lang('anasayfa.copyright')" />
+    <link rel="canonical" href="{{ $currentSeo['route'] }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ route('contact') }}" />
+    <link rel="alternate" hreflang="tr" href="{{ route('iletisim') }}" />
+    <link rel="alternate" hreflang="en" href="{{ route('contact') }}" />
+    <link rel="alternate" hreflang="ru" href="{{ route('contact-ru') }}" />
+    <link rel="alternate" hreflang="ar" href="{{ route('contact-ar') }}" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
 @endsection
 
 @section('css')
-	<link rel="stylesheet" href="{{asset('frontend/css/destek.css')}}">
-	<link rel="stylesheet" href="{{asset('frontend/build/css/intlTelInput.css?newcache01')}}">
-	<style>
-    	@media (max-width: 576px){
-            .iti input, .iti input[type=text], .iti input[type=tel] {
-                width: 100%;
+    <link rel="stylesheet" href="{{ asset('frontend/build/css/intlTelInput.css?newcache01') }}">
+    <style>
+        #efContactRoot {
+            --ef-primary: #d97706;
+            --ef-primary-hover: #b45309;
+            --ef-primary-soft: #fffbeb;
+            --ef-dark: #0f172a;
+            --ef-slate: #334155;
+            --ef-muted: #64748b;
+            --ef-border: #e2e8f0;
+            --ef-bg: #f8fafc;
+
+            display: block;
+            width: 100%;
+            background-color: var(--ef-bg);
+            padding-top: 95px;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        #efContactRoot *,
+        #efContactRoot *::before,
+        #efContactRoot *::after {
+            box-sizing: border-box;
+        }
+
+        #efContactRoot .ef-wrap {
+            width: 100%;
+            max-width: 1240px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        /* Breadcrumb */
+        #efContactRoot .ef-breadcrumb {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 14px 0 24px 0;
+            font-size: 13.5px;
+            color: var(--ef-muted);
+        }
+        #efContactRoot .ef-breadcrumb a {
+            color: var(--ef-slate);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        #efContactRoot .ef-breadcrumb a:hover {
+            color: var(--ef-primary);
+        }
+
+        /* Başlık */
+        #efContactRoot .ef-head {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 40px auto;
+        }
+        #efContactRoot .ef-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--ef-primary-soft);
+            color: var(--ef-primary);
+            border: 1px solid #fde68a;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        #efContactRoot .ef-head h1 {
+            font-size: clamp(24px, 3.5vw, 36px);
+            font-weight: 700;
+            color: var(--ef-dark);
+            margin: 0 0 12px 0;
+            line-height: 1.25;
+        }
+        #efContactRoot .ef-head p {
+            font-size: 15px;
+            line-height: 1.65;
+            color: var(--ef-muted);
+            margin: 0;
+        }
+
+        /* Ana Kart (Flex ile 100% stabil yapı) */
+        #efContactRoot .ef-main-card {
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px -10px rgba(15, 23, 42, 0.08);
+            border: 1px solid var(--ef-border);
+            overflow: hidden;
+            margin-bottom: 36px;
+        }
+        @media (min-width: 992px) {
+            #efContactRoot .ef-main-card {
+                flex-direction: row;
+                align-items: stretch;
             }
         }
 
-        .iti{
+        /* Sol Bilgi Kutusu */
+        #efContactRoot .ef-info-side {
             width: 100%;
+            background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 32px 24px;
+            flex-shrink: 0;
         }
-	    .iletisim-box{
-	        height: 100%;
-	    }
-	    .iletisim-box-icerik{
-	        display: flex;
-	        flex-direction: column;
-	    }
-	    .contact-phone{
-	        display: flex;
-	        flex-direction: row;
-	        justify-content: center;
-	        align-items: center;
-	        text-align: center;
-	    }
-	</style>
+        @media (min-width: 992px) {
+            #efContactRoot .ef-info-side {
+                width: 390px;
+                padding: 40px 32px;
+            }
+        }
+        #efContactRoot .ef-info-side h2 {
+            font-size: 21px;
+            font-weight: 700;
+            color: #ffffff !important;
+            margin: 0 0 26px 0;
+        }
+        #efContactRoot .ef-info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+        #efContactRoot .ef-info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        #efContactRoot .ef-info-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        #efContactRoot .ef-info-content {
+            min-width: 0;
+            flex: 1;
+        }
+        #efContactRoot .ef-info-content strong {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        #efContactRoot .ef-info-content p,
+        #efContactRoot .ef-info-content a {
+            margin: 0;
+            font-size: 14.5px;
+            line-height: 1.55;
+            color: #f8fafc !important;
+            text-decoration: none;
+            display: block;
+            word-break: break-word;
+        }
+        #efContactRoot .ef-info-content a:hover {
+            color: #fbbf24 !important;
+        }
+
+        /* Sağ Form Alanı */
+        #efContactRoot .ef-form-side {
+            flex: 1;
+            min-width: 0;
+            padding: 32px 20px;
+            background: #ffffff;
+        }
+        @media (min-width: 768px) {
+            #efContactRoot .ef-form-side {
+                padding: 40px 44px;
+            }
+        }
+        #efContactRoot .ef-form-side h3 {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--ef-dark);
+            margin: 0 0 24px 0;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--ef-border);
+        }
+
+        #efContactRoot .ef-fields {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 18px;
+        }
+        @media (min-width: 768px) {
+            #efContactRoot .ef-fields {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            #efContactRoot .ef-full {
+                grid-column: 1 / -1;
+            }
+        }
+
+        #efContactRoot .ef-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+        #efContactRoot .ef-label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--ef-slate);
+            margin: 0;
+        }
+
+        /* Input & Textarea İzolasyonu */
+        #efContactRoot .ef-input,
+        #efContactRoot .ef-textarea {
+            display: block !important;
+            width: 100% !important;
+            height: 46px !important;
+            padding: 0 14px !important;
+            margin: 0 !important;
+            font-size: 14.5px !important;
+            color: var(--ef-dark) !important;
+            background-color: #ffffff !important;
+            border: 1.5px solid var(--ef-border) !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+            outline: none !important;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        #efContactRoot .ef-textarea {
+            height: auto !important;
+            min-height: 120px !important;
+            padding: 12px 14px !important;
+            resize: vertical;
+        }
+        #efContactRoot .ef-input:focus,
+        #efContactRoot .ef-textarea:focus {
+            border-color: var(--ef-primary) !important;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14) !important;
+        }
+
+        /* intlTelInput Bayrak & Input Kayma Düzeltmesi */
+        #efContactRoot .iti {
+            display: block !important;
+            width: 100% !important;
+        }
+        #efContactRoot .iti__flag-container {
+            z-index: 5;
+        }
+        #efContactRoot .iti input,
+        #efContactRoot .iti input[type=tel] {
+            width: 100% !important;
+            height: 46px !important;
+            padding-left: 52px !important;
+            padding-right: 14px !important;
+            border: 1.5px solid var(--ef-border) !important;
+            border-radius: 10px !important;
+            font-size: 14.5px !important;
+            background: #ffffff !important;
+        }
+        [dir="rtl"] #efContactRoot .iti input,
+        [dir="rtl"] #efContactRoot .iti input[type=tel] {
+            padding-left: 14px !important;
+            padding-right: 52px !important;
+        }
+        #efContactRoot .iti input:focus {
+            border-color: var(--ef-primary) !important;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14) !important;
+            outline: none !important;
+        }
+
+        /* Gönder Butonu */
+        #efContactRoot .ef-btn-area {
+            margin-top: 22px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        #efContactRoot .ef-btn-send {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            height: 48px;
+            padding: 0 30px;
+            background: var(--ef-primary) !important;
+            color: #ffffff !important;
+            font-size: 15px;
+            font-weight: 600;
+            border: none !important;
+            border-radius: 11px !important;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -6px rgba(217, 119, 6, 0.45);
+            transition: background 0.2s, transform 0.15s;
+        }
+        @media (min-width: 640px) {
+            #efContactRoot .ef-btn-send {
+                width: auto;
+                min-width: 200px;
+            }
+        }
+        #efContactRoot .ef-btn-send:hover {
+            background: var(--ef-primary-hover) !important;
+            transform: translateY(-1px);
+        }
+        #efContactRoot .ef-btn-send:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Departman Kartları */
+        #efContactRoot .ef-dept-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+        @media (min-width: 640px) {
+            #efContactRoot .ef-dept-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            #efContactRoot .ef-dept-grid.is-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            #efContactRoot .ef-dept-grid.is-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        #efContactRoot .ef-dept-card {
+            background: #ffffff;
+            border: 1px solid var(--ef-border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        #efContactRoot .ef-dept-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+            border-color: #fde68a;
+        }
+        #efContactRoot .ef-dept-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+        #efContactRoot .ef-dept-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--ef-primary-soft);
+            color: var(--ef-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        #efContactRoot .ef-dept-top h4 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ef-dark);
+            line-height: 1.35;
+        }
+        #efContactRoot .ef-dept-role {
+            font-size: 14px;
+            color: var(--ef-muted);
+            margin: 0 0 14px 0;
+            line-height: 1.5;
+        }
+        #efContactRoot .ef-dept-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+        #efContactRoot .ef-dept-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--ef-slate);
+            text-decoration: none;
+            word-break: break-all;
+        }
+        #efContactRoot .ef-dept-link i {
+            color: var(--ef-primary);
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        #efContactRoot .ef-dept-link:hover {
+            color: var(--ef-primary);
+        }
+
+        /* Harita */
+        #efContactRoot .ef-map-box {
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid var(--ef-border);
+            box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.06);
+        }
+        #efContactRoot .ef-map-box iframe {
+            display: block;
+            width: 100% !important;
+            height: 380px !important;
+            border: 0;
+            border-radius: 14px;
+        }
+    </style>
 @endsection
 
 @section('main-content')
 
 @include('sweetalert::alert')
 
+<div id="efContactRoot" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}">
+    <div class="ef-wrap">
 
-<section class="section-contact bg1-pattern m-t-100 p-b-113">
-        
-		<div class="bread-crumb bo5-b p-t-17 p-b-17">
-            <div class="container">
-                <a href="{{Route('home')}}" class="txt27">
-                    @lang('anasayfa.anasayfa')
-                </a>
+        <!-- Breadcrumb -->
+        <nav class="ef-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}">@lang('anasayfa.anasayfa')</a>
+            <span>/</span>
+            <span>@lang('anasayfa.iletisim')</span>
+        </nav>
 
-                <span class="txt29 m-l-10 m-r-10">/</span>
+        <!-- Başlık -->
+        <div class="ef-head">
+            <span class="ef-badge">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                Eformaksan
+            </span>
+            <h1>@lang('anasayfa.iletisim')</h1>
+            <p>{{ $currentSeo['page_desc'] }}</p>
+        </div>
 
-                <span class="txt29">
-                    @lang('anasayfa.iletisim')
-                </span>
+        <!-- Ana İletişim Kartı -->
+        <div class="ef-main-card">
+
+            <!-- Sol Bilgi Paneli -->
+            <aside class="ef-info-side">
+                <h2>@lang('iletisim.baslik')</h2>
+
+                <div class="ef-info-list">
+                    <div class="ef-info-row">
+                        <div class="ef-info-icon">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div class="ef-info-content">
+                            <strong>@lang('iletisim.adres')</strong>
+                            <p>Eskihisar Mah. 8016 Sok. No:8 Merkezefendi / Denizli</p>
+                        </div>
+                    </div>
+
+                    <div class="ef-info-row">
+                        <div class="ef-info-icon">
+                            <i class="fa-solid fa-phone-volume"></i>
+                        </div>
+                        <div class="ef-info-content">
+                            <strong>@lang('iletisim.telefon')</strong>
+                            <a href="tel:+902582411060">+90 (258) 241 10 60</a>
+                            <a href="tel:+905325671060">+90 (532) 567 10 60</a>
+                        </div>
+                    </div>
+
+                    <div class="ef-info-row">
+                        <div class="ef-info-icon">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div class="ef-info-content">
+                            <strong>@lang('iletisim.e-posta')</strong>
+                            <a href="mailto:info@eformaksan.com">info@eformaksan.com</a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Sağ Form Alanı -->
+            <div class="ef-form-side">
+                <h3>@lang('iletisim.iletisim-formu')</h3>
+                <div id="form-message-warning" style="margin-bottom: 14px;"></div>
+
+                <form method="POST" action="{{ route('iletisim.store') }}" id="contactForm" name="contactForm" class="contactForm">
+                    @csrf
+                    <div class="ef-fields">
+                        <div class="ef-group">
+                            <label class="ef-label" for="ad_soyad">@lang('iletisim.ad-soyad') *</label>
+                            <input type="text" class="ef-input" name="ad_soyad" id="ad_soyad" placeholder="@lang('iletisim.ad-soyad')" required>
+                        </div>
+
+                        <div class="ef-group">
+                            <label class="ef-label" for="e_posta">@lang('iletisim.e-posta') *</label>
+                            <input type="email" class="ef-input" name="e_posta" id="e_posta" placeholder="@lang('iletisim.e-posta')" required>
+                        </div>
+
+                        <div class="ef-group ef-full">
+                            <label class="ef-label" for="telefon2">@lang('iletisim.telefon') *</label>
+                            <input type="hidden" name="telefon" id="telefon">
+                            <input type="tel" class="ef-input" id="telefon2" inputmode="tel" name="telefon2" placeholder="@lang('iletisim.telefon')" required>
+                        </div>
+
+                        <div class="ef-group ef-full">
+                            <label class="ef-label" for="message">@lang('iletisim.mesaj')</label>
+                            <textarea name="message" id="message" class="ef-textarea" rows="4" placeholder="@lang('iletisim.mesaj-yaz')"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="ef-btn-area">
+                        <button id="btn-submit" type="submit" class="ef-btn-send">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>@lang('iletisim.gonder')</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
 
-        <div class="container p-t-18 p-b-18">
-            <div class="row justify-content-center">
-                
-			<div class="col-md-6 text-center mb-5">
-                    <h2>@lang('anasayfa.iletisim')</h2>
-                    
-                    @php 
-                        $settings = DB::table('settings')->get();
-                    @endphp
-
-                    <p class="c-black fs-20">
-                        @foreach($settings as $data)
-                            @if(App::getLocale()=="tr")
-                                {{$data->iletisim_aciklama}}
-                            @elseif(App::getLocale()=="en")
-                                {{$data->iletisim_aciklama_en}}
-                            @elseif(App::getLocale()=="ru")
-                                {{$data->iletisim_aciklama_ru}}
-                            @elseif(App::getLocale()=="ar")
-                                {{$data->iletisim_aciklama_ar}}
+        <!-- Departman Kartları -->
+        <div class="ef-dept-grid {{ count($departments) === 4 ? 'is-4' : 'is-3' }}">
+            @foreach($departments as $dept)
+                <div class="ef-dept-card">
+                    <div>
+                        <div class="ef-dept-top">
+                            <div class="ef-dept-icon">
+                                <i class="fa-solid {{ $dept['icon'] }}"></i>
+                            </div>
+                            <h4>{{ $dept['title'] }}</h4>
+                        </div>
+                        <p class="ef-dept-role">
+                            {{ $dept['role'] }}
+                            @if(!empty($dept['address']))
+                                <br>{{ $dept['address'] }}
                             @endif
+                        </p>
+                    </div>
+
+                    <div class="ef-dept-footer">
+                        @foreach($dept['phones'] as $phone)
+                            <a class="ef-dept-link" href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>{{ $phone }}</span>
+                            </a>
                         @endforeach
-                    </p>
-                </div>
 
-                <div class="row no-gutters">
-                    <div class="col-lg-8 col-md-7 order-md-last d-flex align-items-stretch">
-                        <div class="contact-wrap w-100 p-md-5 p-4">
-                            <h3 class="mb-4">@lang('iletisim.iletisim-formu')</h3>
-                            <div id="form-message-warning" class="mb-4"></div>
-                            <form method="POST" action="{{ route('iletisim.store') }}" id="contactForm" name="contactForm" class="contactForm">
-                                {{ csrf_field() }}
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <span class="txt9" for="name">@lang('iletisim.ad-soyad')</span>
-                                            <div class="wrap-inputname size12 bo2 bo-rad-10 m-t-3 m-b-23">
-                                                <input type="text" class="bo-rad-10 sizefull txt10 p-l-20" name="ad_soyad"
-                                                    id="ad_soyad" placeholder="@lang('iletisim.ad-soyad')" required>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <span class="txt9" for="email">@lang('iletisim.e-posta')</span>
-                                            <div class="wrap-inputname size12 bo2 bo-rad-10 m-t-3 m-b-23">
-                                                <input type="email" class="bo-rad-10 sizefull txt10 p-l-20" name="e_posta" id="e_posta"
-                                                    placeholder="@lang('iletisim.e-posta')" required>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="form-group">
-                                            <span class="txt9" for="subject">@lang('iletisim.telefon')</span>
-                                            <div class="wrap-inputname size12 bo2 bo-rad-10 m-t-3 m-b-23">
-                                                <input type="hidden" name="telefon" id="telefon">
-                                                <input type="tel" class="bo-rad-10 txt10 p-l-20" id="telefon2" inputmode="tel" name="telefon2" placeholder="@lang('iletisim.telefon')" required>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="form-group">
-                                            <span class="txt9" for="#">@lang('iletisim.mesaj')</span>
-                                            <textarea name="message" id="message" class="bo-rad-10 size35 bo2 txt10 p-l-20 p-t-15 m-b-10 m-t-3" cols="30" rows="4"
-                                                placeholder="@lang('iletisim.mesaj-yaz')"></textarea>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="form-group">
-                                            <div class="form-group">
-                                               <button id="btn-submit" type="submit" class="btn bg-primary c-white">@lang('iletisim.gonder')</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 col-md-5 d-flex align-items-stretch">
-                        <div class="info-wrap bg-primary w-100 p-md-5 p-4">
-                            <h3>@lang('iletisim.baslik')</h3>
-                            {{-- <p class="mb-4">We're open for any suggestion or just to have a chat</p> --}}
-                            <br>
-                            <div class="dbox w-100 d-flex align-items-start">
-                                <div class="icon d-flex align-items-center justify-content-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 16 16">
-                                        <path fill="#ffffff" fill-rule="evenodd" clip-rule="evenodd" d="M3.37892 10.2236L8 16L12.6211 10.2236C13.5137 9.10788 14 7.72154 14 6.29266V6C14 2.68629 11.3137 0 8 0C4.68629 0 2 2.68629 2 6V6.29266C2 7.72154 2.4863 9.10788 3.37892 10.2236ZM8 8C9.10457 8 10 7.10457 10 6C10 4.89543 9.10457 4 8 4C6.89543 4 6 4.89543 6 6C6 7.10457 6.89543 8 8 8Z" fill="#000000"/>
-                                    </svg>
-                                </div>
-                                <div class="text pl-3">
-                                    <p><span>@lang('iletisim.adres'):</span>Eskihisar mah. 8016 sok No:8 Merkezefendi
-                                        Denizli</p>
-                                </div>
-                            </div>
-                            
-                            <div class="dbox w-100 d-flex align-items-center">
-                                <div class="icon d-flex align-items-center justify-content-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="40px" height="40px" viewBox="0 0 24 24">
-                                        <path fill="#ffffff" d="M16.5562 12.9062L16.1007 13.359C16.1007 13.359 15.0181 14.4355 12.0631 11.4972C9.10812 8.55901 10.1907 7.48257 10.1907 7.48257L10.4775 7.19738C11.1841 6.49484 11.2507 5.36691 10.6342 4.54348L9.37326 2.85908C8.61028 1.83992 7.13596 1.70529 6.26145 2.57483L4.69185 4.13552C4.25823 4.56668 3.96765 5.12559 4.00289 5.74561C4.09304 7.33182 4.81071 10.7447 8.81536 14.7266C13.0621 18.9492 17.0468 19.117 18.6763 18.9651C19.1917 18.9171 19.6399 18.6546 20.0011 18.2954L21.4217 16.883C22.3806 15.9295 22.1102 14.2949 20.8833 13.628L18.9728 12.5894C18.1672 12.1515 17.1858 12.2801 16.5562 12.9062Z" fill="#1C274C"/>
-                                    </svg>
-                                </div>
-                                <div class="text pl-3">
-                                    <p>
-                                        <span>@lang('iletisim.telefon'):</span>
-                                        <a href="tel://5325671060">
-                                            +90(258) 241 10 60 <br>
-                                            &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
-                                            +90(532) 567 10 60
-                                        </a>
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="dbox w-100 d-flex align-items-center">
-                                <div class="icon d-flex align-items-center justify-content-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="40px" height="40px" viewBox="0 0 24 24" fill="none">
-                                        <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                        <rect x="3" y="5" width="18" height="14" rx="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-                                    </svg>
-                                </div>
-                                <div class="text pl-3">
-                                    <p><span>@lang('iletisim.e-posta'):</span> <a
-                                            href="mailto:info@eformaksan.com">info@eformaksan.com</a></p>
-                                </div>
-                            </div>
-                            
-                        </div>
+                        @if(!empty($dept['email']))
+                            <a class="ef-dept-link" href="mailto:{{ $dept['email'] }}">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>{{ $dept['email'] }}</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
-
-            </div>
+            @endforeach
         </div>
 
-        <section class="p-t-20">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="row m-b-4">
-                            @if(App::getLocale() == "ru")
-							<div class="col-6 col-sm-6 col-md-6 col-lg-6 col-xl-6 m-b-15">
-                                <div class="iletisim-box">
-                                    <div class="iletisim-box-icon ">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 16 16" fill="none">
-                                            <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000"/>
-                                            <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000"/>
-                                        </svg>
-                                    </div>
-                                    <div class="iletisim-box-icerik">
-                                        <h6 class="d-block text-center p-2 ">@lang('iletisim.muhasebe')</h6>
-                                        <span>@lang('iletisim.muhasebe-sorumlusu') </span> <br>
-                                        <a class="contact-phone" href="tel: +90 531 557 39 40 ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none"> <path d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z" fill="#222222"/> </svg>
-                                            <span>+90 531 557 39 40 </span>
-                                        </a> <br>
-                                        <a class="contact-phone" href="mailto:muhasebe@eformaksan.com ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none">
-                                                <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                <rect x="3" y="5" width="18" height="14" rx="2" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-                                            </svg>
-                                            <span>muhasabe@eformaksan.com</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
+        <!-- Google Harita -->
+        <div class="ef-map-box">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12608.230450696554!2d29.0946986!3d37.8121195!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x5964a66857e1e011!2sEfor%20Kuruyemi%C5%9F%20Makina%20%C4%B0malat!5e0!3m2!1str!2str!4v1609526283832!5m2!1str!2str"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
 
-							<div class="col-6 col-sm-6 col-md-6 col-lg-6 col-xl-6 m-b-15">
-                                <div class="iletisim-box">
-                                    <div class="iletisim-box-icon ">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 16 16" fill="none"> <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000"/> <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000"/> </svg>
-                                    </div>
-                                    <div class="iletisim-box-icerik">
-                                        <h6 class="d-block text-center p-2 ">@lang('iletisim.yonetici')</h6>
-                                        <span>@lang('iletisim.yonetici')</span> <br>
-                                        <a href="tel: +90 532 567 10 60">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none"> <path d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z" fill="#222222"/> </svg>
-                                            <span>+90 532 567 10 60</span>
-                                        </a> <br>
-                                        <a class="contact-phone" href="mailto:info@eformaksan.com ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none">
-                                                <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                <rect x="3" y="5" width="18" height="14" rx="2" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-                                            </svg>
-                                            <span>sales.management@eformaksan.com</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-6 col-sm-6 col-md-6 col-lg-6 col-xl-6 m-b-15">
-                                <div class="iletisim-box">
-                                    <div class="iletisim-box-icon ">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 16 16" fill="none"> <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000"/> <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000"/> </svg>
-                                    </div>
-                                    <div class="iletisim-box-icerik">
-                                        <h6 class="d-block text-center p-2 ">@lang('iletisim.bilgi')</h6>
-                                        <span>@lang('iletisim.bilgi-aciklama')</span> <br>
-                                        <a class="contact-phone" href="tel: +90 533 033 81 39 ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none"> <path d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z" fill="#222222"/> </svg>
-                                            <span>+90 533 033 81 39</span>
-                                        </a> <br>
-                                        <a class="contact-phone" href="mailto:info@eformaksan.com ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none">
-                                                <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                <rect x="3" y="5" width="18" height="14" rx="2" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-                                            </svg>
-                                            <span>info@eformaksan.com</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="col-6 col-sm-6 col-md-6 col-lg-6 col-xl-6 m-b-15">
-                                <div class="iletisim-box">
-                                    <div class="iletisim-box-icon ">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 16 16" fill="none"> <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000"/> <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000"/> </svg>
-                                    </div>
-                                    <div class="iletisim-box-icerik">
-                                        <h6 class="d-block text-center p-2 ">Официальное представительство и сервисный центр в России</h6>
-                                        <span>ООО "ПСК" инн 5029256572</span>
-                                        <br>
-                                        <span>
-                                            Адрес: Московская область, город Мытищи, Волковское шоссе 8.
-                                        </span>
-                                        <br>
-                                        <a class="contact-phone" href="tel: +7 901 597-77-29 ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="25px" height="25px" viewBox="0 0 24 24" fill="none">
-                                                <path fill-rule="evenodd" clip-rule="evenodd" d="M3.50002 12C3.50002 7.30558 7.3056 3.5 12 3.5C16.6944 3.5 20.5 7.30558 20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C10.3278 20.5 8.77127 20.0182 7.45798 19.1861C7.21357 19.0313 6.91408 18.9899 6.63684 19.0726L3.75769 19.9319L4.84173 17.3953C4.96986 17.0955 4.94379 16.7521 4.77187 16.4751C3.9657 15.176 3.50002 13.6439 3.50002 12ZM12 1.5C6.20103 1.5 1.50002 6.20101 1.50002 12C1.50002 13.8381 1.97316 15.5683 2.80465 17.0727L1.08047 21.107C0.928048 21.4637 0.99561 21.8763 1.25382 22.1657C1.51203 22.4552 1.91432 22.5692 2.28599 22.4582L6.78541 21.1155C8.32245 21.9965 10.1037 22.5 12 22.5C17.799 22.5 22.5 17.799 22.5 12C22.5 6.20101 17.799 1.5 12 1.5ZM14.2925 14.1824L12.9783 15.1081C12.3628 14.7575 11.6823 14.2681 10.9997 13.5855C10.2901 12.8759 9.76402 12.1433 9.37612 11.4713L10.2113 10.7624C10.5697 10.4582 10.6678 9.94533 10.447 9.53028L9.38284 7.53028C9.23954 7.26097 8.98116 7.0718 8.68115 7.01654C8.38113 6.96129 8.07231 7.046 7.84247 7.24659L7.52696 7.52195C6.76823 8.18414 6.3195 9.2723 6.69141 10.3741C7.07698 11.5163 7.89983 13.314 9.58552 14.9997C11.3991 16.8133 13.2413 17.5275 14.3186 17.8049C15.1866 18.0283 16.008 17.7288 16.5868 17.2572L17.1783 16.7752C17.4313 16.5691 17.5678 16.2524 17.544 15.9269C17.5201 15.6014 17.3389 15.308 17.0585 15.1409L15.3802 14.1409C15.0412 13.939 14.6152 13.9552 14.2925 14.1824Z" fill="#000000"/>
-                                            </svg>
-                                            <span>+7 901 597-77-29</span>
-                                        </a>
-                                        
-                                        <a class="contact-phone" href="tel: 8 800 350-89-43">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none"> <path d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z" fill="#222222"/> </svg>
-                                            <span>8 800 350-89-43</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                            @else
-                            <div class="col-lg-4 col-sm-6">
-                                <div class="iletisim-box">
-                                    <div class="iletisim-box-icon ">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 16 16" fill="none"> <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000"/> <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000"/> </svg>
-                                    </div>
-                                    <div class="iletisim-box-icerik">
-                                        <h6 class="d-block text-center p-2 ">@lang('iletisim.muhasebe')</h6>
-                                        <span>@lang('iletisim.muhasebe-sorumlusu') </span> <br>
-                                        <a class="contact-phone" href="tel: +90 531 557 39 40 ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none"> <path d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z" fill="#222222"/> </svg>
-                                            <span>+90 531 557 39 40 </span>
-                                        </a> <br>
-                                        <a class="contact-phone" href="mailto:muhasebe@eformaksan.com ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none">
-                                                <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                <rect x="3" y="5" width="18" height="14" rx="2" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-                                            </svg>
-                                            <span>muhasabe@eformaksan.com</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-
-							<div class="col-lg-4 col-sm-6">
-                                <div class="iletisim-box">
-                                    <div class="iletisim-box-icon ">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 16 16" fill="none"> <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000"/> <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000"/> </svg>
-                                    </div>
-                                    <div class="iletisim-box-icerik">
-                                        <h6 class="d-block text-center p-2 ">@lang('iletisim.yonetici')</h6>
-                                        <span>@lang('iletisim.yonetici')</span> <br>
-                                        <a class="contact-phone" href="tel: +90 532 567 10 60">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none"> <path d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z" fill="#222222"/> </svg>
-                                            <span>+90 532 567 10 60</span>
-                                        </a> <br>
-                                        <a class="contact-phone" href="mailto:info@eformaksan.com ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none">
-                                                <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                <rect x="3" y="5" width="18" height="14" rx="2" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-                                            </svg>
-                                            <span>sales.management@eformaksan.com</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 col-sm-6 m-b-15">
-                                <div class="iletisim-box">
-                                    <div class="iletisim-box-icon ">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 16 16" fill="none"> <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000"/> <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000"/> </svg>
-                                    </div>
-                                    <div class="iletisim-box-icerik">
-                                        <h6 class="d-block text-center p-2 ">@lang('iletisim.bilgi')</h6>
-                                        <span>@lang('iletisim.bilgi-aciklama')</span> <br>
-                                        <a class="contact-phone" href="tel: +90 533 033 81 39 ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none"> <path d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z" fill="#222222"/> </svg>
-                                            <span>+90 533 033 81 39</span>
-                                        </a> <br>
-                                        <a class="contact-phone" href="mailto:info@eformaksan.com ">
-											<svg xmlns="http://www.w3.org/2000/svg" width="35px" height="35px" viewBox="0 0 24 24" fill="none">
-                                                <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                <rect x="3" y="5" width="18" height="14" rx="2" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-                                            </svg>
-                                            <span>info@eformaksan.com</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-		<section class="p-t-20">
-			<div class="container">
-				<div class="row">
-					<div class="col-md-12">
-						<div class="row">
-							<div class="col-md-12">
-								<div class="bo8 bo-rad-10 of-hidden">
-									<iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12608.230450696554!2d29.0946986!3d37.8121195!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x5964a66857e1e011!2sEfor%20Kuruyemi%C5%9F%20Makina%20%C4%B0malat!5e0!3m2!1str!2str!4v1609526283832!5m2!1str!2str"
-										width="1300" height="400" frameborder="0" style="border:0;" allowfullscreen=""
-										aria-hidden="false" tabindex="0">
-									</iframe>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-		
-    </section>
-
-
+    </div>
+</div>
 
 @endsection
 
-@push('styles')
-
-@endpush
 @push('scripts')
-
 <script src="{{ asset('frontend/build/js/intlTelInput.min.js') }}"></script>
-<script src='https://cdnjs.cloudflare.com/ajax/libs/inputmask/4.0.8/jquery.inputmask.bundle.min.js'></script>
-<script src="{{ asset('frontend/js/telscript.js')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/inputmask/4.0.8/jquery.inputmask.bundle.min.js"></script>
+<script src="{{ asset('frontend/js/telscript.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const form = document.querySelector('#contactForm'); // Formunuzun ID'sini buraya girin
-    
-      if (form) {
-        form.addEventListener('submit', function() {
-          gtag('event', 'form_gonderimi', {
-            'event_category': 'iletisim_formu',
-            'event_label': 'Eformaksan İletişim Formu',
-            'value': 1
-          });
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('#contactForm');
+    if (form && typeof gtag === 'function') {
+        form.addEventListener('submit', function () {
+            gtag('event', 'form_gonderimi', {
+                'event_category': 'iletisim_formu',
+                'event_label': 'Eformaksan İletişim Formu',
+                'value': 1
+            });
         });
-      }
+    }
+});
+
+$('#contactForm').on('submit', function (e) {
+    e.preventDefault();
+
+    const btn = $('#btn-submit');
+    btn.prepend('<i class="fa fa-spinner fa-spin"></i> ');
+    btn.prop('disabled', true);
+
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
     });
-</script>
 
-<script>
-    $('#contactForm').submit(function(e){
-	e.preventDefault();
-
-	$("#btn-submit").prepend('<i class="fa fa-spinner fa-spin"></i>');
-	$("#btn-submit").attr("disabled", 'disabled');
-
-	$.ajaxSetup({
-		headers: {
-			'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-		}
-	});
-
-	let url = $(this).attr('action');
-	
-	$.ajax({
-		url: url,
-		type: 'POST',
-		data: {
-			'_token': $("#token").val(),
-			ad_soyad: $("#ad_soyad").val(),
-			e_posta: $("#e_posta").val(),
-			telefon: $("#telefon").val(),
-			telefon2: $("#telefon2").val(),
-			message: $("#message").val()
-		},
-		success: function (response) {
-			if(response.code == 200){
-				swal.fire(response.title, response.msg, 'success');
-			}
-			else if(response.code == 400){
-				swal.fire(response.title, response.msg, 'error');
-			}
-			
-			$("#btn-submit").find(".fa-spinner").remove();
-			$("#btn-submit").removeAttr("disabled");  
-		},
-		error: function(response) {
-			swal.fire(response.title, response.msg, 'error');                  
-		}
-	});
+    $.ajax({
+        url: $(this).attr('action'),
+        type: 'POST',
+        data: {
+            ad_soyad: $('#ad_soyad').val(),
+            e_posta: $('#e_posta').val(),
+            telefon: $('#telefon').val(),
+            telefon2: $('#telefon2').val(),
+            message: $('#message').val()
+        },
+        success: function (response) {
+            if (response.code == 200) {
+                Swal.fire(response.title, response.msg, 'success');
+                $('#contactForm')[0].reset();
+            } else {
+                Swal.fire(response.title, response.msg, 'error');
+            }
+        },
+        error: function (xhr) {
+            const res = xhr.responseJSON || {};
+            Swal.fire(res.title || 'Hata', res.msg || 'Bir hata oluştu, lütfen tekrar deneyin.', 'error');
+        },
+        complete: function () {
+            btn.find('.fa-spinner').remove();
+            btn.prop('disabled', false);
+        }
+    });
 });
 </script>
 @endpush

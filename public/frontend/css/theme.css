@@ -14125,13 +14125,13 @@ model-viewer {
 
 @media(max-width:361px) {
     .footer-area .footer-social {
-        margin-left: 25% !important; 
+        margin-left: 25% !important;
     }
 }
 
 @media(max-width:376px) {
     .footer-area .footer-social {
-        margin-left: 27% !important; 
+        margin-left: 27% !important;
     }
 }
 
@@ -18826,7 +18826,7 @@ a.toggle-menu {
     border: 1px solid rgba(0, 0, 0, 0.125);
 }
 
-.urun_detay_image_container, 
+.urun_detay_image_container,
 .urun_detay_model_container {
     display: flex;
     position: relative;
@@ -18880,3 +18880,5 @@ a.toggle-menu {
     text-transform: uppercase;
     letter-spacing: 1px;
 }
+
+
